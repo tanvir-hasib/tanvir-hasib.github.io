@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>δ–β–γ coupling simulator</title>
+<meta name="description" content="Weaken the links between simulated delta, beta and gamma rhythms and measure what happens to their coupling.">
+<meta property="og:title" content="δ–β–γ coupling simulator"><meta property="og:description" content="Weaken the links between simulated delta, beta and gamma rhythms and measure what happens to their coupling.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c46d6'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+<nav aria-label="Main"><a href="../index.html">Tanvir Hasib</a><a href="../index.html#models">Models</a><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#about">About</a></nav>
+<div class="title"><h1>Does delta drive the whole cascade?</h1><p>In this model, delta shapes β bursts and β shapes γ. If medication weakens only the first link, does the second one weaken too? Try it.</p></div>
+</header>
+<main>
+<section class="band"><div class="in lab">
+  <form class="ctl" onsubmit="return false">
+    <fieldset><legend>Try an experiment</legend><label><input type="radio" name="pre" value="weak">Weaken δ→β only</label><label><input type="radio" name="pre" value="match" checked>Weaken δ→β, keep β power equal</label><label><input type="radio" name="pre" value="two">Weaken both links, keep β power equal</label><label><input type="radio" name="pre" value="own">My own settings</label></fieldset>
+    <div><label for="db">δ→β link <output for="db"></output></label><input id="db" type="range" min="0" max="150" step="1" value="22" data-u="%"><small>100% is the off-medication state</small></div>
+    <div><label for="bg">β→γ link <output for="bg"></output></label><input id="bg" type="range" min="0" max="150" step="1" value="100" data-u="%"></div>
+    <label style="justify-content:flex-start;align-items:center;min-height:44px"><input id="keep" type="checkbox" checked style="width:20px;height:20px;flex:none">Keep β power equal</label>
+    <div class="row"><button class="btn" id="go" type="button">Run 4 simulations</button><button class="btn alt" id="pause" type="button">Pause</button></div>
+  </form>
+  <div class="out">
+    <p class="verdict" id="say" aria-live="polite">Simulating…</p>
+    <div id="bars"></div>
+    <div><canvas class="strip" id="strip" aria-label="Delta, beta and gamma columns after the change"></canvas><p class="cap">The three columns after your change, slowed down four times</p></div>
+    <div id="phase"></div>
+  </div>
+</div></section>
+<section class="band zone"><div class="in two">
+  <div><h2>What the study found</h2><p>Means over 20 one-minute simulations. A positive number means coupling fell on medication.</p></div>
+  <div class="scroll"><table><thead><tr><th>Change</th><th>Fall in δ→β</th><th>Fall in β→γ</th></tr></thead><tbody><tr><td>Weaken δ→β, β power free to fall</td><td>6.8 ± 0.9</td><td>3.7 ± 0.6</td></tr><tr><td>Weaken δ→β, β power equal</td><td>7.9 ± 0.9</td><td>−1.0 ± 0.8</td></tr><tr><td>Weaken both, β→γ to 40%</td><td>8.4 ± 0.8</td><td>2.0 ± 0.7</td></tr></tbody></table></div>
+</div></section>
+<section class="band"><div class="in two">
+  <div><h2>What it means</h2><p>In the model, β→γ coupling follows how much β there is. A drop in both couplings with unchanged β power needs a second, separate change to the β→γ link. That favours parallel effects over a delta-driven cascade.</p></div>
+  <div><h2>Limits</h2><ul class="plain"><li>The model illustrates a mechanism. It is not fitted to patients and contains no dopamine or basal ganglia.</li><li>The δ→β→γ wiring is the hypothesis being tested, not a finding.</li><li>Directions are meaningful here. Sizes cannot be compared with real EEG.</li></ul><p><a href="https://github.com/tanvir-hasib/Hierarchical-neural-mass-model-of-PAC-in-Parkinson-s-disease">Code and full results</a></p></div>
+</div></section></main>
+<footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
+<script src="../assets/dsp.js"></script>
+<script src="../assets/pac-model.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

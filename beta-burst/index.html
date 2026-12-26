@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>β-burst localisation simulator</title>
+<meta name="description" content="Hide a β burst in simulated EEG, then see whether detection and source localisation can find it again.">
+<meta property="og:title" content="β-burst localisation simulator"><meta property="og:description" content="Hide a β burst in simulated EEG, then see whether detection and source localisation can find it again.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c46d6'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+<nav aria-label="Main"><a href="../index.html">Tanvir Hasib</a><a href="../index.html#models">Models</a><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#about">About</a></nav>
+<div class="title"><h1>When can you trust a β-burst map?</h1><p>Hide a burst source in the cortex, choose how loud it is, and see where the EEG pipeline thinks it is. Here the true answer is known.</p></div>
+</header>
+<main>
+<section class="band"><div class="in lab">
+  <form class="ctl" onsubmit="return false">
+    <div><label for="reg">Hide the burst in</label><select id="reg"><option value="L_M1_hand">Left motor cortex, hand area</option><option value="R_M1_hand">Right motor cortex, hand area</option><option value="L_PMd">Left premotor cortex</option><option value="R_PMd">Right premotor cortex</option><option value="L_SMA">Left supplementary motor area</option><option value="L_occipital">Left visual cortex</option><option value="L_thalamus">Left thalamus (deep)</option></select></div>
+    <div><label for="snr">Burst strength <output for="snr"></output></label><input id="snr" type="range" min="-10" max="10" step="1" value="3" data-u=" dB"><small>Compared with background β. 0 dB means equal.</small></div>
+    <fieldset><legend>Find bursts with</legend><label><input type="radio" name="det" value="ged" checked>A spatial filter (GED)</label><label><input type="radio" name="det" value="channel">One electrode (C3)</label><label><input type="radio" name="det" value="true">The true burst times</label></fieldset>
+    <fieldset><legend>Localise with</legend><label><input type="radio" name="loc" value="dSPM" checked>dSPM</label><label><input type="radio" name="loc" value="sLORETA">sLORETA</label></fieldset>
+    <div class="row"><button class="btn" id="again" type="button">New recording</button></div>
+  </form>
+  <div class="out">
+    <p class="verdict" id="say" aria-live="polite">Simulating 64 seconds of EEG…</p>
+    <div class="nums"><div><b id="n1">–</b><span>distance from the true source</span></div><div><b id="n2">–</b><span>of true bursts were detected</span></div><div><b id="n3">–</b><span>of detections were real bursts</span></div></div>
+    <div><div class="brain" id="brain"></div><p class="cap">The ring is the true source, the cross is the strongest point of the map. Orange marks everything above about half of the maximum. Drag to turn.</p></div>
+    <div><canvas class="strip" id="strip" style="height:170px" aria-label="Detection signal with true and detected bursts"></canvas><p class="cap">The signal used for detection. Top: true bursts in orange. Bottom: detected bursts in blue.</p></div>
+  </div>
+</div></section>
+<section class="band zone"><div class="in lab">
+  <div class="ctl"><h2>Detection fails first</h2><p>These are the study’s own runs, with 20 recordings per point, for the source chosen above. With the true burst times, the map barely gets worse as bursts weaken. With detected bursts, it collapses.</p></div>
+  <div id="ref"></div>
+</div></section>
+<section class="band"><div class="in two">
+  <div><h2>What the study found</h2><ul class="plain"><li>At 0 dB or better, a correct pipeline is about 1 cm accurate and identifies the motor cortex reliably.</li><li>dSPM partly confuses premotor cortex with the supplementary motor area, 14 mm away.</li><li>A deep source always shows up on the cortex, so a motor-cortex peak does not rule out a deep origin.</li><li>Recordings with no bursts at all still give a convincing peak.</li></ul></div>
+  <div><h2>Limits</h2><ul class="plain"><li>The live demo uses the notebook’s simplified head model and 64-second recordings, so its numbers differ slightly from the study’s.</li><li>It uses one average head. Individual anatomy would change the numbers.</li></ul><p><a href="https://github.com/tanvir-hasib/beta-burst-localization-simulation-model">Code, results and real-data analysis</a></p></div>
+</div></section></main>
+<footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
+<script src="../assets/dsp.js"></script>
+<script src="../assets/burst-model.js"></script>
+<script src="../assets/head-data.js"></script>
+<script src="../assets/burst-results.js"></script>
+<script src="../assets/cortex-data.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

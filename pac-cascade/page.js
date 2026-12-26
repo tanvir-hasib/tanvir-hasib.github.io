@@ -1,0 +1,20 @@
+{
+  const say = $('#say'), S = { db: $('#db'), bg: $('#bg') }, keep = $('#keep'), strip = Strip($('#strip'), { fs: 1000, win: 2, speed: .25, gutter: 24, rows: [] }), pre = { weak: [22, 100, false], match: [22, 100, true], two: [22, 40, true] }; let job = 0;
+  const bars = Chart($('#bars'), { h: 290, x: [0, 4], y: [-3, 15], hover: false, xt: [1, 3], xf: v => v === 1 ? 'δ→β' : 'β→γ', xl: 'Each dot is one simulation. Lines join the means.', yl: 'Coupling strength (z against shuffled data; about 0 means none)', fmt: v => (v < 0 ? '−' : '') + Math.abs(v), series: [] });
+  const phase = Chart($('#phase'), { h: 250, x: [-180, 180], y: [-10, 10], xt: [-180, -90, 0, 90, 180], xl: 'Phase of the β rhythm (degrees)', xu: 'degrees', yl: 'γ strength at each β phase (% from average). A flat line means no coupling.', fmt: v => (v < 0 ? '−' : '') + Math.abs(+v.toFixed(1)), series: [] });
+  async function run() {
+    const id = ++job, dead = () => id !== job, p = { K_db: 1.5 * S.db.value, K_bg: 3 * S.bg.value, mu_b: PAC.OFF.mu_b }; say.textContent = 'Simulating…'; await tick(); await tick(); if (dead()) return;
+    if (keep.checked) p.mu_b = await PAC.matchPower(p, async f => { if (!dead()) say.textContent = `Balancing β power… ${Math.round(100 * f)}%`; await tick(); }); if (dead()) return;
+    const R = []; for (let s = 1; s <= 4; s++) { say.textContent = `Simulation ${s} of 4…`; await tick(); await tick(); if (dead()) return; R.push(PAC.pair(p, s)); draw(R, s === 1); }
+    const m = (w, k) => DSP.mean(R.map(r => r[w][k].z)), dd = R.map(r => r.off.db.z - r.now.db.z), dg = R.map(r => r.off.bg.z - r.now.bg.z), dB = 10 * Math.log10(DSP.mean(R.map(r => r.now.pow / r.off.pow))), word = d => { const a = DSP.mean(d); return a > 1.2 ? 'falls' : a < -3 ? 'rises' : a < -1.2 ? 'does not fall' : 'hardly changes'; }, a = word(dd), b = word(dg), bp = Math.abs(dB) < 1 ? 'β power is unchanged' : `β power ${dB < 0 ? 'falls' : 'rises'} by ${Math.abs(dB).toFixed(1)} dB`;
+    say.textContent = `δ→β coupling ${a} and β→γ coupling ${b}, while ${bp}.`;
+  }
+  function draw(R, first) {
+    const s = [['Off medication', '--off', 'off', -.32], ['After your change', '--on', 'now', .32]].flatMap(([name, col, w, o]) => ['db', 'bg'].map((k, i) => ({ name: i ? '' : name, col, dots: 1, pts: R.map((r, j) => [1 + 2 * i + o + (j - 1.5) * .07, r[w][k].z, `${name}: ${r[w][k].z.toFixed(1)}`]) }))), mean = ['db', 'bg'].map((k, i) => ({ name: '', col: '--ink', pts: [[1 + 2 * i - .32, DSP.mean(R.map(r => r.off[k].z))], [1 + 2 * i + .32, DSP.mean(R.map(r => r.now[k].z))]] })), v = s.flatMap(q => q.pts.map(p => p[1]));
+    bars.update({ y: [Math.min(-2, Math.floor(Math.min(...v) - 1)), Math.max(12, Math.ceil(Math.max(...v) + 1))], series: [...mean, ...s] });
+    const H = ['off', 'now'].map(w => Array.from({ length: 18 }, (_, i) => [-170 + 20 * i, 100 * DSP.mean(R.map(r => r[w].bg.bins[i]))])), q = Math.ceil(Math.max(...H.flat().map(p => Math.abs(p[1]))) * 1.15); phase.update({ y: [-q, q], series: [{ name: 'Off medication', col: '--off', pts: H[0] }, { name: 'After your change', col: '--on', pts: H[1] }] });
+    if (first) strip.rows([['δ', '--third', 'd'], ['β', '--off', 'b'], ['γ', '--on', 'g']].map(([label, col, k]) => { const y = R[0].now.col[k].slice(0, 20000), o = R[0].off.col[k].slice(0, 20000), m = DSP.mean(y), z = DSP.pct(Array.from(o, v => Math.abs(v - m)), 99.5); return { label, col, y: y.map(v => Math.max(-1, Math.min(1, (v - m) / z))) }; }));
+  }
+  const show = () => Object.values(S).forEach(r => r.show()); document.querySelectorAll('input[name=pre]').forEach(e => e.onchange = () => { const q = pre[e.value]; if (!q) return; S.db.value = q[0]; S.bg.value = q[1]; keep.checked = q[2]; show(); run(); });
+  const own = () => { document.querySelector('input[value=own]').checked = true; run(); }; Object.values(S).forEach(r => r.addEventListener('change', own)); keep.onchange = own; $('#go').onclick = run; const pb = $('#pause'); pb.textContent = strip.playing ? 'Pause' : 'Play'; pb.onclick = () => strip.toggle(pb); run();
+}
