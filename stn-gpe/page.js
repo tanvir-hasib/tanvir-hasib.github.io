@@ -38,6 +38,21 @@
   load(); who.onchange = () => { load(); live.reset(); run(); }; Object.values(S).forEach(r => { r.addEventListener('input', live.change); r.addEventListener('change', run); }); $('#again').onclick = () => { seed++; live.reset(); run(); }; const pb = $('#pause'); pb.textContent = live.playing ? 'Pause' : 'Play'; pb.onclick = () => live.toggle(pb);
   Share($('#share'), { patient: [() => STN_PATIENTS[who.value].id.replace(' · ', '-'), v => { const i = STN_PATIENTS.findIndex(p => p.id.replace(' · ', '-') === v); if (i >= 0) { who.value = i; load(); } }], levodopa: S.lev, gs: S.gs, cs: S.cs, delay: S.kd, slow: S.sl, seed: [() => seed, v => seed = Math.min(1e6, Math.max(1, parseInt(v) || 1))] }); live.reset(); run();
 
+  // One-minute tour. It resets the page to the default patient so the words match what is on screen.
+  let tour = null; const setLev = v => { S.lev.value = v; S.lev.show(); live.change(); };
+  function startTour() {
+    tour?.close(); seed = 1; who.value = STN_PATIENTS.findIndex(p => p.id === '2IhVOz · left'); load(); setLev(1); live.reset(); if (!live.playing && !calm) live.toggle(pb); const drop = () => Math.round(100 * (1 - S.lev.value));
+    tour = Tour([
+      { at: '#live', secs: 10, text: 'These are two small structures deep in the brain, the STN and the GPe. The STN excites the GPe, and the GPe inhibits the STN. Going round this loop creates a rhythm.' },
+      { at: '#live', secs: 10, text: 'The orange trace is this circuit in Parkinson’s disease, off medication. Most of those waves are the β rhythm, 13 to 35 waves a second. It is linked to slow, stiff movement.' },
+      { at: '#live', secs: 12, text: 'Now add levodopa, the main medication. My study suggests it weakens one link, from the GPe to the STN, to about 76% of its strength. Watch the thick link get thinner.', go() { if (calm) { setLev(.76); live.reset(); run(); return; } const t0 = performance.now(); (function f(t) { const u = Math.min(1, Math.max(0, (t - t0 - 2000) / 5000)); setLev((1 - .24 * u).toFixed(2)); if (u < 1 && $('.tour')) requestAnimationFrame(f); else { setLev(.76); run(); } })(t0); } },
+      { at: '#live', secs: 11, text: 'The blue trace is the same circuit with the same random input. Only that one link is weaker, and its waves are smaller.' , go() { setLev(.76); } },
+      { at: '#psd', secs: 11, text: () => $('#say').textContent.replace(/ when .*/, '') + ' in this patient’s circuit. In the chart, the hump inside the β band shrinks the most.' },
+      { at: '#live', secs: 0, text: 'So one weaker link can explain most of the fall in β. It cannot explain everything: the study also found changes in faster rhythms that this model misses.', links: '<button class="btn" data-a="close" type="button">Try it yourself</button><a class="btn alt" href="../fit-the-circuit/index.html">Fit a patient</a>' }
+    ]);
+  }
+  $('#tour').onclick = startTour; if (new URLSearchParams(location.search).has('tour')) startTour();
+
   // All hemispheres, one after another.
   const box = [-.45, .2], scat = Chart($('#scat'), { h: 400, x: box, y: box, hover: false, xl: 'Measured change in β power (log10)', yl: 'Predicted change in β power (log10)', fmt: v => num(v, 1), series: [{ name: 'Perfect prediction', col: '--trace', dash: 1, pts: [[box[0], box[0]], [box[1], box[1]]] }, { name: 'One hemisphere', col: '--on', dots: 1, pts: [] }] });
   $('#all').onclick = async e => {

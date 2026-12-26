@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Virtual DBS simulator</title>
 <meta name="description" content="Switch on deep brain stimulation in a model of the basal ganglia and watch the β rhythm fade, continuously or only during β bursts.">
-<meta property="og:title" content="Virtual DBS simulator"><meta property="og:description" content="Switch on deep brain stimulation in a model of the basal ganglia and watch the β rhythm fade, continuously or only during β bursts.">
+<link rel="canonical" href="https://tanvir-hasib.github.io/virtual-dbs/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tanvir-hasib.github.io/virtual-dbs/"><meta property="og:title" content="Virtual DBS simulator"><meta property="og:description" content="Switch on deep brain stimulation in a model of the basal ganglia and watch the β rhythm fade, continuously or only during β bursts.">
+<meta property="og:image" content="https://tanvir-hasib.github.io/assets/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tanvir Hasib. Models of Parkinson’s disease that run in your browser.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
@@ -43,6 +46,15 @@
 <section class="band zone"><div class="in two">
   <div><h2>What it does not explain</h2><ul class="plain"><li><b>60 Hz stimulation.</b> In patients it can strengthen slow β (11–15 Hz) while weakening fast β. None of the 81 versions of this model that I tried does that, so the page offers 130 Hz only.</li><li><b>The background.</b> In patients, stimulation also makes the whole spectrum steeper. The model’s background is fixed.</li></ul></div>
   <div><h2>Limits</h2><ul class="plain"><li>A smaller β rhythm is not the same as better movement. The model has no symptoms and no side effects.</li><li>The adaptive stimulator reads a clean signal. A real device must see β through its own electrical noise.</li><li>One strength was chosen for the group. It is not a dose for any patient.</li></ul><p class="cap">Patient averages: calculated by me from Wiest et al. (2022), <a href="https://doi.org/10.5287/bodleian:mzJ7YwXvo">STN local field potential recordings from awake patients with Parkinson’s, ON and OFF meds, and during 130 Hz DBS</a>, MRC Brain Network Dynamics Unit, University of Oxford. The data and these averages are under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. 60 Hz findings: Blumenfeld et al. (2017), <i>Movement Disorders</i> 32, 80–88. Circuit: <a href="../stn-gpe/index.html">STN–GPe model</a>.</p></div>
+</div></section>
+<section class="band" id="paper"><div class="in two">
+  <div><h2>Paper and code</h2><p>The circuit comes from my STN–GPe study, submitted to <i>NeuroImage</i>. The stimulator is a later addition for this page. It is not part of that paper and has not been peer reviewed.</p></div>
+  <div class="src"><div class="row"><a class="btn" href="https://github.com/tanvir-hasib/pd-stn-circuit-sbi">Code on GitHub</a><button class="btn alt" id="cite" type="button">Copy citation</button></div><details><summary>Show the citation (BibTeX)</summary><pre id="bib">@misc{hasib2026dbs,
+  author = {Hasib, Tanvir},
+  title  = {Virtual {DBS} simulator},
+  year   = {2026},
+  howpublished = {https://tanvir-hasib.github.io/virtual-dbs/}
+}</pre></details></div>
 </div></section></main>
 <footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
 <script src="../assets/dsp.js"></script>

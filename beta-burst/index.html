@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>β-burst localisation simulator</title>
 <meta name="description" content="Hide a β burst in simulated EEG, then see whether detection and source localisation can find it again.">
-<meta property="og:title" content="β-burst localisation simulator"><meta property="og:description" content="Hide a β burst in simulated EEG, then see whether detection and source localisation can find it again.">
+<link rel="canonical" href="https://tanvir-hasib.github.io/beta-burst/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tanvir-hasib.github.io/beta-burst/"><meta property="og:title" content="β-burst localisation simulator"><meta property="og:description" content="Hide a β burst in simulated EEG, then see whether detection and source localisation can find it again.">
+<meta property="og:image" content="https://tanvir-hasib.github.io/assets/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tanvir Hasib. Models of Parkinson’s disease that run in your browser.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
@@ -38,7 +41,16 @@
 </div></section>
 <section class="band"><div class="in two">
   <div><h2>What the study found</h2><ul class="plain"><li>At 0 dB or better, a correct pipeline is about 1 cm accurate and identifies the motor cortex reliably.</li><li>dSPM partly confuses premotor cortex with the supplementary motor area, 14 mm away.</li><li>A deep source always shows up on the cortex, so a motor-cortex peak does not rule out a deep origin.</li><li>Recordings with no bursts at all still give a convincing peak.</li></ul></div>
-  <div><h2>Limits</h2><ul class="plain"><li>The live demo uses the notebook’s simplified head model and 64-second recordings, so its numbers differ slightly from the study’s.</li><li>It uses one average head. Individual anatomy would change the numbers.</li></ul><p><a href="https://github.com/tanvir-hasib/beta-burst-localization-simulation-model">Code, results and real-data analysis</a></p></div>
+  <div><h2>Limits</h2><ul class="plain"><li>The live demo uses the notebook’s simplified head model and 64-second recordings, so its numbers differ slightly from the study’s.</li><li>It uses one average head. Individual anatomy would change the numbers.</li></ul></div>
+</div></section>
+<section class="band zone" id="paper"><div class="in two">
+  <div><h2>Paper and code</h2><p>This simulation framework is not published as a paper yet, so please cite the code.</p><p>Related: Hasib T, et al. EEG-based localization of transient beta bursts to primary motor and premotor cortex in Parkinson’s disease. Accepted, <i>Journal of Informatics and Web Engineering</i>.</p></div>
+  <div class="src"><div class="row"><a class="btn" href="https://github.com/tanvir-hasib/beta-burst-localization-simulation-model">Code on GitHub</a><button class="btn alt" id="cite" type="button">Copy citation</button></div><details><summary>Show the citation (BibTeX)</summary><pre id="bib">@software{hasib_beta_burst_sim_2026,
+  author = {Hasib, Tanvir},
+  title  = {Ground-truth simulation of {EEG} beta-burst source localization},
+  year   = {2026},
+  url    = {https://github.com/tanvir-hasib/beta-burst-localization-simulation-model}
+}</pre></details></div>
 </div></section></main>
 <footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
 <script src="../assets/dsp.js"></script>

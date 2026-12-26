@@ -15,6 +15,7 @@ To preview it first, double-click `index.html`.
 
 - `https://tanvir-hasib.github.io`
 - `https://tanvir-hasib.github.io/stn-gpe/`
+- `https://tanvir-hasib.github.io/fit-the-circuit/`
 - `https://tanvir-hasib.github.io/virtual-dbs/`
 - `https://tanvir-hasib.github.io/beta-burst/`
 - `https://tanvir-hasib.github.io/pac-cascade/`
@@ -40,6 +41,7 @@ To add a model, such as the whole-brain one, copy a model folder, then replace i
 |---|---|---|
 | `assets/stn-model.js` | `pd-stn-circuit-sbi` v5.1 | Same noise gives the same circuit output to 1 part in 10^13; LFP statistics agree to 5 decimals |
 | `assets/dbs-model.js` | New here: transmitter depletion at three STN–GPe connections | With stimulation off, the circuit is unchanged. At 45% strength the mean fall in β above background over 35 hemispheres is 0.109 against 0.110 log10 in patients, which it was matched to |
+| `assets/fit-model.js`, `assets/fit-net.js` | New here: a small mixture-density network that infers three circuit settings from a spectrum | Trained on 7,000 simulations; on 1,000 held-out ones, 90% ranges covered the truth 89–90% of the time per setting. The browser code gives the same quantiles as the Python code to within 1.4% of each range |
 | `assets/burst-model.js` | `beta_burst_sim.ipynb` (offline head model) | Errors follow the reference sweep: about 1 cm at 0 dB and above, failure at -10 dB |
 | `assets/pac-model.js` | `pd_pac_neural_mass_final.ipynb` | Reproduces the direction of all three main results |
 | `assets/mi-model.js` | Tangent-space decoder of `motor-imagery-bci` (causal filter, `motor16`, first-10-trial re-centering) | Probabilities agree with Python to 6 decimals on all 103 trials |

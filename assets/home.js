@@ -34,6 +34,8 @@
   (async () => {
     await tick(); const p = STN_PATIENTS.find(q => q.id.startsWith('2IhVOz') && q.id.endsWith('left')), th = Object.fromEntries(STN_PARAMS.map((k, i) => [k, p.off[i]])), n = 8192, X = [STN.run(th, 3, n), STN.run({ ...th, w_GS: th.w_GS * .76 }, 3, n)].map(x => DSP.bandpass(x, 13, 35, 1000, true)), thr = DSP.pct(X[0].env, 75), mx = DSP.pct(X[0].env, 99.8);
     Strip($('#t1'), { fs: 1000, win: 3, speed: .5, rows: X.map((q, i) => ({ label: ['Off', 'On'][i], col: ['--off', '--on'][i], y: q.x.map(v => v / mx), hot: Uint8Array.from(q.env, v => v > thr) })) });
+    const fits = []; for (const v of [[3.2, -.3, .9], [2.6, -.1, .9]]) { await tick(); fits.push(FIT.spectrum(v, 77).map((q, i) => [FIT.hz[i], q])); }
+    const fy = fits.flat().map(q => q[1]); Chart($('#t5'), { h: 230, x: [3, 45], y: [Math.floor(Math.min(...fy)) - 1, Math.ceil(Math.max(...fy)) + 1], band: [13, 35, 'β band'], xl: 'Frequency (Hz)', xu: 'Hz', yl: 'Power (dB, model units)', fmt: v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(v % 1 ? 1 : 0), series: [{ name: 'Coupling 3.2, noise 0.50', col: '--off', pts: fits[0] }, { name: 'Coupling 2.6, noise 0.79', col: '--on', pts: fits[1] }] });
     await tick(); PAC.init(); await tick(); const r = PAC.sim(PAC.OFF, 8000, 2);
     Strip($('#t3'), { fs: 1000, win: 2, speed: .25, gutter: 24, rows: columnRows(r) });
   })();

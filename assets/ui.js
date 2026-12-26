@@ -87,3 +87,17 @@ function Share(btn, fields) {
   };
   return [...q.keys()].some(k => k in fields);
 }
+
+// Copy the citation shown on the page.
+{ const b = $('#cite'); if (b) b.onclick = async () => { const t = $('#bib'), old = 'Copy citation'; try { await navigator.clipboard.writeText(t.textContent); b.textContent = 'Citation copied'; } catch { t.closest('details').open = true; getSelection().selectAllChildren(t); b.textContent = 'Copy the selected text'; } setTimeout(() => b.textContent = old, 2500); }; }
+
+// Guided tour: steps [{ at: selector to point at, text, secs, go }] in a card at the bottom of the screen. With reduced motion, the visitor moves on by hand.
+function Tour(steps, end) {
+  const box = document.createElement('div'); box.className = 'tour'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Guided tour'); box.innerHTML = '<div class="bar"><i></i></div><p aria-live="polite"></p><div class="row"><button class="btn" data-a="next" type="button">Next</button><button class="btn alt" data-a="hold" type="button">Pause</button><button class="btn alt" data-a="close" type="button">Close</button></div>'; document.body.append(box); document.body.classList.add('touring');
+  const T = box.querySelector('p'), B = box.querySelector('i'), row = box.querySelector('.row'), hold = box.querySelector('[data-a=hold]'), slot = a => T.textContent = a; let n = -1, t = 0, last = performance.now(), on = !calm, live = true, mark = null; if (calm) hold.remove();
+  const point = s => { mark?.classList.remove('spot'); mark = s && $(s); if (mark) { mark.classList.add('spot'); const r = mark.getBoundingClientRect(), H = innerHeight - box.offsetHeight - 24; scrollTo({ top: scrollY + r.top - Math.max(16, (H - r.height) / 2), behavior: calm ? 'auto' : 'smooth' }); } };
+  function close() { live = false; point(null); box.remove(); document.body.classList.remove('touring'); end?.(); }
+  async function step(i) { n = i; t = 0; const s = steps[i]; slot(typeof s.text === 'function' ? s.text() : s.text); point(s.at); if (i === steps.length - 1) { on = false; B.style.width = '100%'; row.innerHTML = (s.links || '') + '<button class="btn alt" data-a="close" type="button">Close</button>'; } s.go?.(); }
+  box.onclick = e => { const a = e.target.dataset.a; if (a === 'next') step(n + 1); else if (a === 'close') close(); else if (a === 'hold') { on = !on; hold.textContent = on ? 'Pause' : 'Continue'; } };
+  const total = steps.reduce((s, q) => s + q.secs, 0); (function loop(q) { if (!live) return; const d = Math.min((q - last) / 1000 || 0, .2); last = q; if (on && n >= 0) { t += d; B.style.width = 100 * (steps.slice(0, n).reduce((s, v) => s + v.secs, 0) + t) / total + '%'; if (t > steps[n].secs) step(n + 1); } requestAnimationFrame(loop); })(last); step(0); return { close };
+}

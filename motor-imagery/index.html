@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motor imagery decoder</title>
 <meta name="description" content="Watch a brain–computer interface decide whether a person is imagining a left or right fist, from real EEG.">
-<meta property="og:title" content="Motor imagery decoder"><meta property="og:description" content="Watch a brain–computer interface decide whether a person is imagining a left or right fist, from real EEG.">
+<link rel="canonical" href="https://tanvir-hasib.github.io/motor-imagery/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tanvir-hasib.github.io/motor-imagery/"><meta property="og:title" content="Motor imagery decoder"><meta property="og:description" content="Watch a brain–computer interface decide whether a person is imagining a left or right fist, from real EEG.">
+<meta property="og:image" content="https://tanvir-hasib.github.io/assets/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tanvir Hasib. Models of Parkinson’s disease that run in your browser.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
@@ -37,7 +40,16 @@
 </div></section>
 <section class="band"><div class="in two">
   <div><h2>How it works</h2><ul class="plain"><li>A filter that uses only past samples keeps 8–30 Hz, where motor imagery changes the rhythm.</li><li>The last two seconds become a covariance matrix: how strongly each pair of electrodes varies together.</li><li>The matrix is mapped to a Riemannian tangent space and scored by logistic regression, trained on 84 other people.</li><li>The person’s first 10 trials, without labels, adjust the decoder to them. They are not used in the scores here.</li></ul></div>
-  <div><h2>Limits</h2><ul class="plain"><li>This replays recorded data. The person got no feedback from the decoder.</li><li>With about 35 trials, a score up to roughly 63% can happen by chance.</li><li>Targets appeared to the left or right, so eye movements could help a decoder. In my control analysis, this method scored only 52% from frontal channels alone.</li></ul><p><a href="https://github.com/tanvir-hasib/motor-imagery-bci">Code and full results</a></p><p class="cap">Data: <a href="https://doi.org/10.13026/C28G6P">EEG Motor Movement/Imagery Dataset</a>, Schalk et al. (2004), <i>IEEE Trans Biomed Eng</i> 51, 1034–1043; Goldberger et al. (2000), PhysioNet. Shared under ODC-By 1.0. Shown here: participants S042, S074 and S053.</p></div>
+  <div><h2>Limits</h2><ul class="plain"><li>This replays recorded data. The person got no feedback from the decoder.</li><li>With about 35 trials, a score up to roughly 63% can happen by chance.</li><li>Targets appeared to the left or right, so eye movements could help a decoder. In my control analysis, this method scored only 52% from frontal channels alone.</li></ul><p class="cap">Data: <a href="https://doi.org/10.13026/C28G6P">EEG Motor Movement/Imagery Dataset</a>, Schalk et al. (2004), <i>IEEE Trans Biomed Eng</i> 51, 1034–1043; Goldberger et al. (2000), PhysioNet. Shared under ODC-By 1.0. Shown here: participants S042, S074 and S053.</p></div>
+</div></section>
+<section class="band zone" id="paper"><div class="in two">
+  <div><h2>Paper and code</h2><p>This project is not published as a paper. The full results and control analyses are in the repository, so please cite the code.</p></div>
+  <div class="src"><div class="row"><a class="btn" href="https://github.com/tanvir-hasib/motor-imagery-bci">Code on GitHub</a><button class="btn alt" id="cite" type="button">Copy citation</button></div><details><summary>Show the citation (BibTeX)</summary><pre id="bib">@software{hasib2026motorimagery,
+  author = {Hasib, Tanvir},
+  title  = {Motor imagery brain--computer interface},
+  year   = {2026},
+  url    = {https://github.com/tanvir-hasib/motor-imagery-bci}
+}</pre></details></div>
 </div></section></main>
 <footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
 <script src="../assets/mi-weights.js"></script>

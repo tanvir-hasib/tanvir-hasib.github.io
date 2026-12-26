@@ -1,0 +1,29 @@
+{
+  const S = [$('#s0'), $('#s1'), $('#s2')], NAMES = ['GPe→STN coupling', 'Input noise', 'Delay scale'], show = (v, i) => (i === 1 ? 10 ** v : v).toFixed(2), mine = () => [+S[0].value, Math.log10(S[1].value), +S[2].value], dB = v => v.toFixed(1) + ' dB';
+  let seed = 1 + Math.floor(Math.random() * 9999), truth, target, floor = 1, yours, open = false, busy = false, stale = false, job = 0;
+  const psd = Chart($('#psd'), { x: [3, 45], y: [-40, 0], band: [13, 35, 'β band'], xl: 'Frequency (Hz)', xu: 'Hz', yl: 'Power (dB, model units)', fmt: v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(v % 1 ? 1 : 0), series: [] });
+  const pair = Chart($('#pair'), { h: 330, x: [FIT.LO[0], FIT.HI[0]], y: [10 ** FIT.LO[1], 10 ** FIT.HI[1]], hover: false, xl: 'GPe→STN coupling', yl: 'Input noise', fmt: v => +v.toFixed(1), series: [] });
+  const pts = y => y.map((v, i) => [FIT.hz[i], v]); let best = null;
+  function curves() { const s = [{ name: 'Patient', col: '--off', pts: pts(target) }]; if (yours) s.push({ name: 'You', col: '--on', pts: pts(yours) }); if (open && best) s.push({ name: 'Network', col: '--third', dash: 1, pts: pts(best) }); const v = s.flatMap(q => q.pts.map(p => p[1])); psd.update({ y: [Math.floor(Math.min(...v)) - 1, Math.ceil(Math.max(...v)) + 1], series: s }); }
+  function score() { const g = FIT.gap(target, yours); $('#say').textContent = g < 1.25 * floor ? `Your curve matches. The gap is ${dB(g)}, about the same as between two recordings of this patient.` : `Average gap ${dB(g)}. Two recordings of this patient differ by about ${dB(floor)}, so aim for that.`; return g; }
+  async function fit() { stale = true; if (busy || !target) return; busy = true; while (stale) { stale = false; await tick(); yours = FIT.spectrum(mine(), 77); curves(); score(); if (open) answer(); } busy = false; }
+  // A new patient: random settings, kept only if the recording has a visible β peak.
+  async function patient() {
+    const id = ++job; open = false; best = null; $('#ans').hidden = true; $('#show').disabled = false; $('#say').textContent = 'Recording the patient…'; await tick(); await tick(); const R = DSP.rng(seed * 101 + 7); let v, y;
+    for (let k = 0; k < 12; k++) { v = FIT.draw(R); y = FIT.spectrum(v, 500000 + seed * 13 + k); await tick(); if (id !== job) return; const L = i => y[7] + (y[39] - y[7]) * Math.log(FIT.hz[i] / FIT.hz[7]) / Math.log(FIT.hz[39] / FIT.hz[7]); if (Math.max(...y.slice(10, 30).map((q, i) => q - L(i + 10))) > 4) break; }
+    const twins = []; for (let k = 0; k < 3; k++) { twins.push(FIT.spectrum(v, 900000 + 3 * seed + k)); await tick(); if (id !== job) return; } truth = v; target = y; floor = twins.reduce((a, q) => a + FIT.gap(y, q), 0) / 3; yours = null; fit();
+  }
+  let post = null;
+  function answer() {
+    const me = mine(), q = NAMES.map((_, i) => { const s = post.map(p => p[i]); return [DSP.pct(s, 5), DSP.pct(s, 95)]; }), good = FIT.gap(target, yours) < 1.25 * floor, rel = i => Math.abs(me[i] - truth[i]) / (FIT.HI[i] - FIT.LO[i]), off = NAMES.filter((_, i) => rel(i) > .1).map(n => n.toLowerCase().replace('gpe→stn', 'GPe→STN')), list = off.length > 1 ? off.slice(0, -1).join(', ') + ' and ' + off[off.length - 1] : off[0];
+    const inside = NAMES.filter((_, i) => truth[i] >= q[i][0] && truth[i] <= q[i][1]).length;
+    $('#why').textContent = (good ? (off.length ? `Your curve matches, but your ${list} ${off.length > 1 ? 'are' : 'is'} well off the true value${off.length > 1 ? 's' : ''}. ` : 'You matched the curve and found the settings. ') : off.length ? `Your curve does not match yet. Your ${list} ${off.length > 1 ? 'are' : 'is'} furthest from the truth. ` : 'Your settings are close to the truth. ') + `The network’s 90% ranges contain the true value for ${inside} of the 3 settings.`;
+    const w = 100, H = 46, n = 60; $('#post').innerHTML = NAMES.map((name, i) => { const lo = FIT.LO[i], hi = FIT.HI[i], X = v => (v - lo) / (hi - lo) * w, h = new Array(n).fill(0); for (const p of post) h[Math.min(n - 1, Math.floor((p[i] - lo) / (hi - lo) * n))]++; const sm = h.map((_, j) => (2 * h[j] + (h[j - 1] ?? h[j]) + (h[j + 1] ?? h[j])) / 4), mx = Math.max(...sm), path = sm.map((v, j) => `${((j + .5) / n * w).toFixed(2)} ${(H - v / mx * (H - 4)).toFixed(1)}`).join('L');
+      return `<div class="pp"><b>${name}</b><div class="axis"><svg viewBox="0 0 ${w} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${H}L${path}L${w} ${H}Z" fill="var(--third)" opacity=".35"/></svg><i style="left:${X(truth[i])}%;--c:var(--off)"></i><i style="left:${X(me[i])}%;--c:var(--on)" class="me"></i></div><p><span style="--c:var(--off)">Truth ${show(truth[i], i)}</span><span style="--c:var(--on)">You ${show(me[i], i)}</span><span style="--c:var(--third)">Network ${show(q[i][0], i)} to ${show(q[i][1], i)}</span></p></div>`; }).join('');
+    const P = v => [v[0], 10 ** v[1]]; pair.update({ series: [{ name: 'Plausible', col: '--trace', dots: 1, pts: post.slice(0, 250).map(P) }, { name: 'Truth', col: '--off', dots: 1, pts: [P(truth)] }, { name: 'You', col: '--on', dots: 1, pts: [P(me)] }] });
+  }
+  async function reveal() { if (!target || !yours) return; $('#show').disabled = true; open = true; post = FIT.posterior(target); const med = NAMES.map((_, i) => DSP.pct(post.map(p => p[i]), 50)); await tick(); best = FIT.spectrum(med, 78); $('#ans').hidden = false; answer(); curves(); pair.update({}); }
+  Share($('#share'), { patient: [() => seed, v => seed = Math.min(1e6, Math.max(1, parseInt(v) || 1))], coupling: S[0], noise: S[1], delay: S[2] });
+  const phone = matchMedia('(max-width: 860px)'), place = () => phone.matches ? $('.ctl').before($('#psd')) : $('#say').after($('#psd')); place(); phone.addEventListener('change', place);
+  S.forEach(r => r.addEventListener('input', fit)); $('#show').onclick = reveal; $('#again').onclick = () => { seed = 1 + Math.floor(Math.random() * 9999); patient(); }; patient();
+}

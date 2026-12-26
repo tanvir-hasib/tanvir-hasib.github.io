@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STN–GPe circuit simulator</title>
 <meta name="description" content="Change a basal ganglia circuit and watch β activity in the subthalamic nucleus respond.">
-<meta property="og:title" content="STN–GPe circuit simulator"><meta property="og:description" content="Change a basal ganglia circuit and watch β activity in the subthalamic nucleus respond.">
+<link rel="canonical" href="https://tanvir-hasib.github.io/stn-gpe/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tanvir-hasib.github.io/stn-gpe/"><meta property="og:title" content="STN–GPe circuit simulator"><meta property="og:description" content="Change a basal ganglia circuit and watch β activity in the subthalamic nucleus respond.">
+<meta property="og:image" content="https://tanvir-hasib.github.io/assets/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tanvir Hasib. Models of Parkinson’s disease that run in your browser.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
@@ -14,7 +17,7 @@
 <body>
 <header class="top">
 <nav aria-label="Main"><a href="../index.html">Tanvir Hasib</a><a href="../index.html#models">Models</a><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#about">About</a></nav>
-<div class="title"><h1>What does levodopa change in the basal ganglia?</h1><p>This circuit links the cortex, the subthalamic nucleus (STN) and the globus pallidus (GPe). Weaken the GPe→STN link, as levodopa seems to, and watch the β rhythm shrink.</p></div>
+<div class="title"><h1>What does levodopa change in the basal ganglia?</h1><p>This circuit links the cortex, the subthalamic nucleus (STN) and the globus pallidus (GPe). Weaken the GPe→STN link, as levodopa seems to, and watch the β rhythm shrink.</p><div class="row"><button class="btn" id="tour" type="button">Show me in 60 seconds</button></div></div>
 </header>
 <main>
 <section class="band"><div class="in lab">
@@ -42,7 +45,16 @@
 </div></section>
 <section class="band"><div class="in two">
   <div><h2>What the study found</h2><ul class="plain"><li>Levodopa lowered STN β power in the 19 patients.</li><li>The best estimate is a drop in GPe→STN coupling to ×0.76 (90% CI 0.71–0.82).</li><li>That change does not explain the shift in high-frequency oscillations, so something is missing from the model.</li><li>A drop in input noise could contribute to the β change and is not ruled out.</li></ul></div>
-  <div><h2>Limits</h2><ul class="plain"><li>The ×0.76 estimate came from the same recordings used in the test above. The test shows that the model reproduces the data. It does not show that it generalises.</li><li>Fitted values for one hemisphere are uncertain and are not biomarkers.</li></ul><p><a href="https://github.com/tanvir-hasib/pd-stn-circuit-sbi">Code and full results</a></p><p class="cap">Recordings: Rassoulou et al. (2024), <i>Scientific Data</i> 11, 889, OpenNeuro ds004998 (CC0).</p></div>
+  <div><h2>Limits</h2><ul class="plain"><li>The ×0.76 estimate came from the same recordings used in the test above. The test shows that the model reproduces the data. It does not show that it generalises.</li><li>Fitted values for one hemisphere are uncertain and are not biomarkers.</li></ul><p class="cap">Recordings: Rassoulou et al. (2024), <i>Scientific Data</i> 11, 889, OpenNeuro ds004998 (CC0).</p></div>
+</div></section>
+<section class="band zone" id="paper"><div class="in two">
+  <div><h2>Paper and code</h2><p>Hasib T, Shunmugam P, Vengadasalam V. Calibrated simulation-based inference links levodopa’s suppression of subthalamic beta oscillations to reduced STN–GPe loop drive in Parkinson’s disease. Submitted to <i>NeuroImage</i>, 2026.</p></div>
+  <div class="src"><div class="row"><a class="btn" href="https://github.com/tanvir-hasib/pd-stn-circuit-sbi">Code on GitHub</a><button class="btn alt" id="cite" type="button">Copy citation</button></div><details><summary>Show the citation (BibTeX)</summary><pre id="bib">@unpublished{hasib2026stn,
+  author = {Hasib, Tanvir and Shunmugam, Parameswari and Vengadasalam, Vijayakumar},
+  title  = {Calibrated simulation-based inference links levodopa's suppression of subthalamic beta oscillations to reduced {STN--GPe} loop drive in {Parkinson's} disease},
+  year   = {2026},
+  note   = {Submitted. Code: https://github.com/tanvir-hasib/pd-stn-circuit-sbi}
+}</pre></details></div>
 </div></section></main>
 <footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
 <script src="../assets/dsp.js"></script>
