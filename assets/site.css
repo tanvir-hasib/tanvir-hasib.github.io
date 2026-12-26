@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0e18);--card:light-dark(#fff,#0b0e18);--ink:light-dark(#12141c,#eef0f7);--soft:light-dark(#4b5060,#b3b9ca);--line:light-dark(#d9dce5,#2b3146);--zone:light-dark(#eef2ff,#151b31);--field:light-dark(#1c46d6,#17349f);--link:light-dark(#1b43cc,#8fabff);--off:light-dark(#f47230,#e76624);--on:light-dark(#257de0,#338ced);--third:light-dark(#00936f,#00a888);--trace:light-dark(#a3a8b6,#5d6479)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151011);--card:light-dark(#fff,#151011);--ink:light-dark(#1d1416,#f6efec);--soft:light-dark(#5c4e4f,#c9bcb9);--line:light-dark(#e5dad6,#40302f);--zone:light-dark(#faf1ec,#241a1c);--field:light-dark(#74203a,#6a1d35);--link:light-dark(#8a2444,#f2a5b6);--off:light-dark(#f47230,#e76624);--on:light-dark(#257de0,#338ced);--third:light-dark(#00936f,#00a888);--trace:light-dark(#aea3a2,#75676a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
