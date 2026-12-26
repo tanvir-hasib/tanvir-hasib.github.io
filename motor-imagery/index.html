@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor imagery decoder</title>
+<meta name="description" content="Watch a brain–computer interface decide whether a person is imagining a left or right fist, from real EEG.">
+<meta property="og:title" content="Motor imagery decoder"><meta property="og:description" content="Watch a brain–computer interface decide whether a person is imagining a left or right fist, from real EEG.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+<nav aria-label="Main"><a href="../index.html">Tanvir Hasib</a><a href="../index.html#models">Models</a><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#about">About</a></nav>
+<div class="title"><h1>Can EEG tell which hand you are imagining?</h1><p>A person imagines closing their left or right fist, without moving. The decoder has never seen this person before, and it updates its guess every 0.1 seconds.</p></div>
+</header>
+<main>
+<section class="band"><div class="in lab">
+  <form class="ctl" onsubmit="return false">
+    <fieldset><legend>Choose a person</legend><label><input type="radio" name="who" value="easy" checked>Easy to decode</label><label><input type="radio" name="who" value="typical">Typical</label><label><input type="radio" name="who" value="hard">Hard to decode</label></fieldset>
+    <fieldset><legend>Options</legend><label><input id="loop" type="checkbox" checked>Keep playing trials</label><label><input id="peek" type="checkbox">Show the answer from the start</label></fieldset>
+    <div class="row"><button class="btn" id="next" type="button">Next trial</button><button class="btn alt" id="pause" type="button">Pause</button><button class="btn alt" id="share" type="button">Copy link</button></div>
+  </form>
+  <div class="out">
+    <p class="verdict" id="say">Loading the recording…</p>
+    <div class="gauge"><b>Left fist</b><div class="track"><i id="needle"></i></div><b>Right fist</b></div>
+    <div class="scope"><div><canvas id="eeg16" aria-label="Sixteen EEG channels during the trial"></canvas><p class="cap">What the decoder sees: 16 channels over the motor cortex, filtered to 8–30 Hz, in real time. Phones show nine of them.</p></div><div><canvas id="head" aria-label="Change in rhythm strength at each electrode"></canvas><p class="cap">Blue electrodes: rhythm weaker than before the cue. Orange: stronger.</p></div></div>
+    <div><canvas id="belief" aria-label="Decoder output over the trial"></canvas><p class="cap">The decoder’s belief over time. It commits at 2.5 seconds.</p></div>
+    <div class="nums"><div><b id="n1">0 of 0</b><span>correct while you watched</span></div><div><b id="n2">–</b><span>correct on all of this person’s test trials</span></div></div>
+  </div>
+</div></section>
+<section class="band zone"><div class="in lab">
+  <div class="ctl"><h2>People differ a lot</h2><p>The same decoder, tested on 21 people it had never seen. The average is 67%, but individuals range from 43% to 97%. The three you can choose are the best, the middle and one of the two lowest.</p></div>
+  <div id="ppl"></div>
+</div></section>
+<section class="band"><div class="in two">
+  <div><h2>How it works</h2><ul class="plain"><li>A filter that uses only past samples keeps 8–30 Hz, where motor imagery changes the rhythm.</li><li>The last two seconds become a covariance matrix: how strongly each pair of electrodes varies together.</li><li>The matrix is mapped to a Riemannian tangent space and scored by logistic regression, trained on 84 other people.</li><li>The person’s first 10 trials, without labels, adjust the decoder to them. They are not used in the scores here.</li></ul></div>
+  <div><h2>Limits</h2><ul class="plain"><li>This replays recorded data. The person got no feedback from the decoder.</li><li>With about 35 trials, a score up to roughly 63% can happen by chance.</li><li>Targets appeared to the left or right, so eye movements could help a decoder. In my control analysis, this method scored only 52% from frontal channels alone.</li></ul><p><a href="https://github.com/tanvir-hasib/motor-imagery-bci">Code and full results</a></p><p class="cap">Data: <a href="https://doi.org/10.13026/C28G6P">EEG Motor Movement/Imagery Dataset</a>, Schalk et al. (2004), <i>IEEE Trans Biomed Eng</i> 51, 1034–1043; Goldberger et al. (2000), PhysioNet. Shared under ODC-By 1.0. Shown here: participants S042, S074 and S053.</p></div>
+</div></section></main>
+<footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
+<script src="../assets/mi-weights.js"></script>
+<script src="../assets/mi-model.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

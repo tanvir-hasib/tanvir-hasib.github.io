@@ -6,7 +6,7 @@
 <title>β-burst localisation simulator</title>
 <meta name="description" content="Hide a β burst in simulated EEG, then see whether detection and source localisation can find it again.">
 <meta property="og:title" content="β-burst localisation simulator"><meta property="og:description" content="Hide a β burst in simulated EEG, then see whether detection and source localisation can find it again.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c46d6'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
 <link rel="stylesheet" href="../assets/site.css">
@@ -23,7 +23,7 @@
     <div><label for="snr">Burst strength <output for="snr"></output></label><input id="snr" type="range" min="-10" max="10" step="1" value="3" data-u=" dB"><small>Compared with background β. 0 dB means equal.</small></div>
     <fieldset><legend>Find bursts with</legend><label><input type="radio" name="det" value="ged" checked>A spatial filter (GED)</label><label><input type="radio" name="det" value="channel">One electrode (C3)</label><label><input type="radio" name="det" value="true">The true burst times</label></fieldset>
     <fieldset><legend>Localise with</legend><label><input type="radio" name="loc" value="dSPM" checked>dSPM</label><label><input type="radio" name="loc" value="sLORETA">sLORETA</label></fieldset>
-    <div class="row"><button class="btn" id="again" type="button">New recording</button></div>
+    <div class="row"><button class="btn" id="again" type="button">New recording</button><button class="btn alt" id="share" type="button">Copy link</button></div>
   </form>
   <div class="out">
     <p class="verdict" id="say" aria-live="polite">Simulating 64 seconds of EEG…</p>

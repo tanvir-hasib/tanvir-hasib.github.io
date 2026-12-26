@@ -6,7 +6,7 @@
 <title>Tanvir Hasib</title>
 <meta name="description" content="Computational models of Parkinson’s disease and EEG decoders by Tanvir Hasib. The models run in your browser.">
 <meta property="og:title" content="Tanvir Hasib"><meta property="og:description" content="Computational models of Parkinson’s disease and EEG decoders by Tanvir Hasib. The models run in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c46d6'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
 <link rel="stylesheet" href="assets/site.css">
@@ -19,10 +19,12 @@
     <h1>Tanvir Hasib</h1>
     <p>I model how Parkinson’s disease changes brain rhythms, and I build machine learning on EEG. The models here run live in your browser.</p>
     <div class="row"><a class="btn" href="#models">Run a model</a><a class="btn alt" href="mailto:tanvirhasib0@gmail.com">Email me</a></div>
-    <p class="small">MSc by Research, Multimedia University, Malaysia. Looking for a PhD position starting in 2027.</p>
+    <p class="small">MSc by Research, Multimedia University, Malaysia.</p>
   </div>
-  <div><div class="brain" id="brain"></div><p class="cap">Simulated β bursts in the left motor cortex, mapped from 32 EEG channels. Drag to turn.</p></div>
+  <div><div class="brain" id="brain"></div><p class="cap" id="hint" aria-live="polite">Click or tap the brain to fire a β burst there. Drag to turn it.</p><div class="row spots" id="spots"><span>Or try</span><button type="button" data-p="-38,-22,56">Motor</button><button type="button" data-p="-38,42,24">Frontal</button><button type="button" data-p="-22,-94,8">Visual</button></div></div>
 </div>
+<canvas id="eeg" aria-label="Simulated 32-channel EEG responding to the burst"></canvas>
+<p class="cap eegcap">32 channels of simulated EEG, live. The channels that pick up the burst best light up.</p>
 </header>
 <main>
 <section class="band" id="models"><div class="in">
@@ -59,7 +61,6 @@
 <script src="assets/stn-model.js"></script>
 <script src="assets/pac-model.js"></script>
 <script src="assets/cortex-data.js"></script>
-<script src="assets/hero-data.js"></script>
 <script src="assets/burst-results.js"></script>
 <script src="assets/stn-data.js"></script>
 <script src="assets/projects.js"></script>

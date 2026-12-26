@@ -1,10 +1,12 @@
 // Machine learning, deep learning and EEG analysis projects shown on the home page.
 // To add one, copy a block, change the text, and save. The page updates itself.
+// link (code) and demo (a page on this site) are optional.
 const PROJECTS = [
   {
     title: 'Motor imagery brain–computer interface',
     number: '80.2%', caption: 'mean accuracy, trained on day 1 and tested on day 2 (9 people)',
     text: 'Decodes imagined left- and right-hand movement from EEG, with Riemannian decoders and EEGNet. Control analyses showed that EEGNet was partly reading eye movements, and an 8–30 Hz input removed the problem.',
+    demo: 'motor-imagery/index.html', demoText: 'Try the live decoder',
     link: 'https://github.com/tanvir-hasib/motor-imagery-bci'
   },
   {

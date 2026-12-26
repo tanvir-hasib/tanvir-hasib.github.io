@@ -4,13 +4,13 @@ const STN = (() => {
   const FS = 1000, DT = 2e-4, BURN = 2, TAU_SLOW = .5, K = 3, UREF = 50, BREF = 50, HFO_BW = 25;
   const c = { tS: 6e-3, tG: 14e-3, tE: 10e-3, tI: 15e-3, MS: 300, BS: 17, MG: 400, BG: 75, ME: 100, BE: 10, MI: 100, BI: 10, SG: 6e-3, GS: 6e-3, GG: 4e-3, CS: 5.5e-3, SC: 20e-3 };
   const F = (x, M, B) => M / (1 + ((M - B) / B) * Math.exp(-4 * x / M));
-  // p: w_GS w_CS w_TC sig k_d g_ctx sig_slow. noise(): one standard normal draw. Returns uS and S at 1 kHz.
-  function circuit(p, seconds, noise) {
+  // One running circuit. p can be changed at any time: w_GS w_CS w_TC sig k_d g_ctx sig_slow.
+  // next(n, noise) advances n milliseconds and returns the STN drive uS and the STN, GPe and cortex rates at 1 kHz.
+  function engine(p) {
     const Y = new Float64Array(20), A = new Float64Array(20), B = new Float64Array(20), Q = new Float64Array(20), src = [0, 1, 1, 2, 0], base = [c.BS, c.BG, c.BE, c.BI];
     for (let i = 0; i < 4; i++) Y[i] = base[i]; for (let h = 0; h < 5; h++) for (let j = 0; j < 3; j++) Y[4 + 3 * h + j] = base[src[h]];
-    const k = p.k_d, tS = c.tS * k, tG = c.tG * k, kr = [K / c.SG / k, K / c.GS / k, K / c.GG / k, K / c.CS, K / c.SC], wIE = 2 * p.g_ctx, wEI = 2 * p.g_ctx;
-    const q = Math.sqrt(DT), g0 = p.sig / tS * q, g1 = p.sig / tG * q, g2 = p.sig / c.tE * q, g3 = p.sig_slow * Math.sqrt(2 / TAU_SLOW) * q;
-    let uS = 0;
+    let tS, tG, kr, wIE, wEI, g0, g1, g2, g3, uS = 0; const q = Math.sqrt(DT);
+    function set() { const k = p.k_d; tS = c.tS * k; tG = c.tG * k; kr = [K / c.SG / k, K / c.GS / k, K / c.GG / k, K / c.CS, K / c.SC]; wIE = 2 * p.g_ctx; wEI = 2 * p.g_ctx; g0 = p.sig / tS * q; g1 = p.sig / tG * q; g2 = p.sig / c.tE * q; g3 = p.sig_slow * Math.sqrt(2 / TAU_SLOW) * q; }
     const drift = (Y, d) => {
       uS = p.w_CS * (Y[15] - c.BE) - p.w_GS * Math.exp(Y[19]) * (Y[9] - c.BG);
       const uG = 4.87 * (Y[6] - c.BS) - .53 * (Y[12] - c.BG), uE = (Y[2] - c.BE) - wIE * (Y[3] - c.BI) - p.w_TC * (Y[18] - c.BS), uI = wEI * (Y[2] - c.BE) - .5 * (Y[3] - c.BI);
@@ -18,21 +18,25 @@ const STN = (() => {
       for (let h = 0, r = 4; h < 5; h++, r += 3) { d[r] = kr[h] * (Y[src[h]] - Y[r]); d[r + 1] = kr[h] * (Y[r] - Y[r + 1]); d[r + 2] = kr[h] * (Y[r + 1] - Y[r + 2]); }
       d[19] = -Y[19] / TAU_SLOW;
     };
-    const n = Math.round(seconds * FS), oU = new Float64Array(n), oS = new Float64Array(n);
-    for (let r = 0; r < n; r++) {
-      let a = 0, b = 0;
-      for (let j = 0; j < 5; j++) {
-        const n0 = noise() * g0, n1 = noise() * g1, n2 = noise() * g2, n3 = noise() * g3;
-        drift(Y, A); a += uS; b += Y[0];
-        for (let i = 0; i < 20; i++) Q[i] = Y[i] + DT * A[i];
-        Q[0] += n0; Q[1] += n1; Q[2] += n2; Q[19] += n3; drift(Q, B);
-        for (let i = 0; i < 20; i++) Y[i] += .5 * DT * (A[i] + B[i]);
-        Y[0] += n0; Y[1] += n1; Y[2] += n2; Y[19] += n3;
+    return { p, next(n, noise) {
+      set(); const oU = new Float64Array(n), oS = new Float64Array(n), oG = new Float64Array(n), oE = new Float64Array(n);
+      for (let r = 0; r < n; r++) {
+        let a = 0, b = 0;
+        for (let j = 0; j < 5; j++) {
+          const n0 = noise() * g0, n1 = noise() * g1, n2 = noise() * g2, n3 = noise() * g3;
+          drift(Y, A); a += uS; b += Y[0];
+          for (let i = 0; i < 20; i++) Q[i] = Y[i] + DT * A[i];
+          Q[0] += n0; Q[1] += n1; Q[2] += n2; Q[19] += n3; drift(Q, B);
+          for (let i = 0; i < 20; i++) Y[i] += .5 * DT * (A[i] + B[i]);
+          Y[0] += n0; Y[1] += n1; Y[2] += n2; Y[19] += n3;
+        }
+        oU[r] = a / 5; oS[r] = b / 5; oG[r] = Y[1]; oE[r] = Y[2];
       }
-      oU[r] = a / 5; oS[r] = b / 5;
-    }
-    return { uS: oU, S: oS };
+      return { uS: oU, S: oS, G: oG, E: oE };
+    } };
   }
+  const circuit = (p, seconds, noise) => engine(p).next(Math.round(seconds * FS), noise);
+  const circuitParams = th => ({ w_GS: th.w_GS, w_CS: th.w_CS, w_TC: th.w_TC, sig: 10 ** th.log10_sig, k_d: th.k_d, g_ctx: th.g_ctx, sig_slow: th.sig_slow });
   const NOTCH = [50, 100, 150, 200, 250, 300, 350, 400, 450, 293, 307, 314, 321];
   const keep = f => NOTCH.every(q => Math.abs(f - q) > 2);
   function notchGain(f) {                           // product of iirnotch(f0, Q = f0) gains, forwards and backwards
@@ -72,9 +76,9 @@ const STN = (() => {
   }
   // One simulated recording: 65.5 s after burn-in. The same seed gives the same input noise.
   function run(th, seed, n = 65536) {
-    const p = { w_GS: th.w_GS, w_CS: th.w_CS, w_TC: th.w_TC, sig: 10 ** th.log10_sig, k_d: th.k_d, g_ctx: th.g_ctx, sig_slow: th.sig_slow }, r = circuit(p, n / FS + BURN, DSP.rng(seed * 7919 + 1).normal), d = BURN * FS;
+    const p = circuitParams(th), r = circuit(p, n / FS + BURN, DSP.rng(seed * 7919 + 1).normal), d = BURN * FS;
     return lfp({ uS: r.uS.slice(d), S: r.S.slice(d) }, th, DSP.rng(seed * 7919 + 2));
   }
-  return { FS, circuit, lfp, stats, run, keep, notchGain };
+  return { FS, engine, circuitParams, circuit, lfp, stats, run, keep, notchGain };
 })();
 if (typeof module !== 'undefined') module.exports = STN;
