@@ -1,0 +1,46 @@
+{
+  const who = $('#who'), R = { str: $('#str'), trig: $('#trig') }, mode = () => $('input[name=mode]:checked').value, setMode = v => { const e = $(`input[name=mode][value="${v}"]`); if (e) e.checked = true; }, thOf = i => Object.fromEntries(STN_PARAMS.map((k, j) => [k, STN_PATIENTS[i].off[j]])), pct = v => (v < -.5 ? '−' : v > .5 ? '+' : '') + Math.abs(Math.round(v)) + '%';
+  who.innerHTML = STN_PATIENTS.map((p, i) => `<option value="${i}">${p.id}</option>`).join(''); who.value = STN_PATIENTS.findIndex(p => p.id === '2IhVOz · left'); let seed = 1, job = 0, off = null, offKey = '', thr = Infinity;
+  const phi = () => R.str.value / 100, psd = Chart($('#psd'), { x: [3, 45], y: [-40, -20], band: [13, 35, 'β band'], xl: 'Frequency (Hz)', xu: 'Hz', yl: 'Power (dB, model units)', fmt: v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(v % 1 ? 1 : 0), series: [] });
+
+  // Four 33-second recordings with the same input noise: none, continuous, adaptive, and adaptive's on-times moved elsewhere.
+  async function run() {
+    const id = ++job, stop = async () => { await tick(); await tick(); return id !== job; }; $('#say').textContent = 'Simulating four recordings…'; if (await stop()) return;
+    const th = thOf(who.value), key = who.value + '/' + seed; if (key !== offKey) { off = DBS.run(th, 'off', {}, seed); offKey = key; } thr = DSP.pct(off.env, +R.trig.value); live.sync(); if (await stop()) return;
+    const c = DBS.run(th, 'cont', { phi: phi() }, seed); if (await stop()) return; const a = DBS.run(th, 'adapt', { phi: phi(), thr }, seed); if (await stop()) return;
+    const n = a.gate.length, sh = Math.floor(n * .37), r = DBS.run(th, a.gate.map((_, i) => a.gate[(i + sh) % n]), { phi: phi() }, seed); if (id !== job) return;
+    const b0 = DBS.beta(off.lfp), ch = x => 100 * (DBS.beta(x.lfp) / b0 - 1), v = [c, a, r].map(ch), on = a.duty;
+    $('#tab').innerHTML = [['No stimulation', '0%', '–'], ['Continuous', '100%', pct(v[0])], ['Adaptive', Math.round(100 * on) + '%', pct(v[1])], ['Same bursts of stimulation, wrong moments', Math.round(100 * r.duty) + '%', pct(v[2])]].map(q => `<tr>${q.map(t => `<td>${t}</td>`).join('')}</tr>`).join('');
+    const say = x => Math.abs(x) < 3 ? 'hardly changes β' : `${x < 0 ? 'cuts' : 'raises'} β by ${Math.abs(Math.round(x))}%`; $('#say').textContent = +R.str.value === 0 ? 'At zero strength, stimulation does nothing.' : `Continuous DBS ${say(v[0])}. Adaptive DBS ${say(v[1])} while switched on ${Math.round(100 * on)}% of the time.`;
+    const P = [off, c, a].map(x => { const w = DSP.welch(x.lfp, 1000, 2000); return Array.from(w.f, (f, i) => [f, 10 * Math.log10(w.P[i])]).filter(q => q[0] >= 3 && q[0] <= 45); }), y = P.flat().map(q => q[1]); psd.update({ y: [Math.floor(Math.min(...y)) - 1, Math.ceil(Math.max(...y)) + 1], series: [['No stimulation', '--off'], ['Continuous', '--on'], ['Adaptive', '--third']].map(([name, col], i) => ({ name, col, pts: P[i] })) });
+  }
+
+  // Live view: the same circuit with and without the stimulator, five times slower than real time.
+  const live = (() => {
+    const cv = $('#live'), x = cv.getContext('2d'), LEN = 1500; let A, B, st, sense, senseA, rng, tr, gate, scale = 1, play = !calm, seen = true, last = 0, owe = 0, flow = 0, C = {};
+    const ink = () => { C = Object.fromEntries(['ink', 'off', 'on', 'trace', 'zone', 'card', 'link', 'soft'].map(k => [k, colour('--' + k)])); }; ink(); themed(() => { ink(); draw(); });
+    const sync = () => { if (!st) return; st.phi = phi(); if (mode() === 'cont') st.on = true; if (mode() === 'off') st.on = false; };
+    function step(ms) { const m = mode(); for (const t of [...tr, gate]) t.copyWithin(0, ms); for (let i = LEN - ms; i < LEN; i++) { const buf = rng.noise(20); let k = 0; const f = () => buf[k++], a = A.next(1, f); k = 0; const b = B.next(1, f), [va] = senseA(a.uS[0]), [vb, e] = sense(b.uS[0]); if (m === 'adapt') st.on = e > thr; tr[0][i] = va; tr[1][i] = vb; gate[i] = st.on && st.phi > 0 ? 1 : 0; } }
+    function reset() { const th = STN.circuitParams(thOf(who.value)); st = DBS.stim(phi(), 130, false); A = STN.engine({ ...th }); B = STN.engine({ ...th, dbs: st }); sense = DBS.sensor(); senseA = DBS.sensor(); rng = DSP.rng(seed + 40); tr = [new Float64Array(LEN), new Float64Array(LEN)]; gate = new Uint8Array(LEN); sync(); for (let q = 0; q < 3; q++) step(LEN); scale = 1 / (3.2 * DSP.sd(tr[0]) + 1e-9); draw(); }
+    function edge(a, b, side, q, inh, label) { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, nx = -uy * side, ny = ux * side, p = [a[0] + ux * 44 + nx, a[1] + uy * 44 + ny], e = [b[0] - ux * 47 + nx, b[1] - uy * 47 + ny], w = 1 + 7 * q; x.strokeStyle = x.fillStyle = inh ? C.link : C.trace; x.lineWidth = w; x.beginPath(); x.moveTo(...p); x.lineTo(...e); x.stroke(); x.beginPath(); if (inh) { x.lineWidth = 4; x.moveTo(e[0] - uy * 9, e[1] + ux * 9); x.lineTo(e[0] + uy * 9, e[1] - ux * 9); x.stroke(); } else { x.moveTo(e[0] + ux * 7, e[1] + uy * 7); x.lineTo(e[0] - ux * 5 - uy * 7, e[1] - uy * 5 + ux * 7); x.lineTo(e[0] - ux * 5 + uy * 7, e[1] - uy * 5 - ux * 7); x.fill(); }
+      x.fillStyle = C.card; for (let k = 0; k < 3; k++) { const f = (flow + k / 3) % 1; x.beginPath(); x.arc(p[0] + (e[0] - p[0]) * f, p[1] + (e[1] - p[1]) * f, Math.max(1, w * .3), 0, 7); x.fill(); } if (label) { x.fillStyle = C.ink; x.font = '600 14px Inter,system-ui,sans-serif'; x.textAlign = label[2] || 'center'; x.fillText(Math.round(100 * q) + '%', label[0], label[1]); x.textAlign = 'left'; } }
+    function node(p, name, on) { x.globalAlpha = on ? .55 : .25; x.fillStyle = on ? C.off : C.on; x.beginPath(); x.arc(...p, 36, 0, 7); x.fill(); x.globalAlpha = 1; x.lineWidth = on ? 4 : 2; x.strokeStyle = on ? C.off : C.on; x.stroke(); x.fillStyle = C.ink; x.font = '600 15px Inter,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText(name, p[0], p[1] + 5); x.textAlign = 'left'; }
+    function draw() {
+      const w = cv.clientWidth, h = cv.clientHeight, k = Math.min(devicePixelRatio || 1, 2); if (!w || !tr) return; if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); } x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h);
+      const wide = w > 600, z = wide ? 1 : .66, ox = wide ? 0 : (w / z - 290) / 2, c = [ox + 145, 48], s = [ox + 48, 236], g = [ox + 242, 236], eff = i => 1 - st.phi * (1 - st.q[i]), on = !!gate[LEN - 1];
+      x.save(); x.scale(z, z); edge(c, s, 0, eff(0), false, [ox + 74, 138, 'right']); edge(s, g, -11, eff(2), false, [ox + 145, 212]); edge(g, s, -11, eff(1), true, [ox + 145, 276]); node(c, 'Cortex', false); node(s, 'STN', on); node(g, 'GPe', false); x.restore();
+      const L = wide ? 330 : 0, T = wide ? 0 : 205, H = (h - T) / 2, X = i => L + i * (w - L - 4) / LEN;
+      x.fillStyle = C.off; x.globalAlpha = .22; for (let i = 0; i < LEN;) { if (!gate[i]) { i++; continue; } let j = i; while (j < LEN && gate[j]) j++; x.fillRect(X(i), T + H + 24, X(j) - X(i), H - 26); i = j; } x.globalAlpha = 1;
+      ['STN β rhythm, no stimulation', 'STN β rhythm with DBS (shaded: on)'].forEach((name, r) => { const m = T + H * (r + .5) + 10; x.fillStyle = C.ink; x.font = '600 14px Inter,system-ui,sans-serif'; x.fillText(name, L, T + H * r + 16); x.strokeStyle = r ? C.on : C.off; x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath(); for (let i = 0; i < LEN; i += 3) { const v = Math.max(-1.1, Math.min(1.1, tr[r][i] * scale)), Y = m - v * (H - 36) / 2.3; i ? x.lineTo(X(i), Y) : x.moveTo(X(i), Y); } x.stroke(); });
+    }
+    const io = new IntersectionObserver(e => seen = e[0].isIntersecting); io.observe(cv); const ro = new ResizeObserver(draw); ro.observe(cv);
+    (function loop(t) { const d = Math.min((t - last) / 1000 || 0, .06); last = t; if (play && seen && tr) { owe += d * 200; const ms = Math.floor(owe); if (ms) { owe -= ms; step(ms); } flow = (flow + d * .5) % 1; draw(); } requestAnimationFrame(loop); })(0);
+    return { reset, sync() { sync(); draw(); }, still() { if (!play) { step(LEN); draw(); } }, toggle(b) { play = !play; b.textContent = play ? 'Pause' : 'Play'; }, get playing() { return play; } };
+  })();
+  const phone = matchMedia('(max-width: 860px)'), place = () => { const b = $('#liveBox'); phone.matches ? $('.ctl').before(b) : $('.out').prepend(b); }; place(); phone.addEventListener('change', place);
+  const fresh = async () => { live.reset(); await run(); live.still(); };
+  Share($('#share'), { mode: [mode, setMode], strength: R.str, trigger: R.trig, patient: [() => STN_PATIENTS[who.value].id.replace(' · ', '-'), v => { const i = STN_PATIENTS.findIndex(p => p.id.replace(' · ', '-') === v); if (i >= 0) who.value = i; }], seed: [() => seed, v => seed = Math.min(1e6, Math.max(1, parseInt(v) || 1))] });
+  document.querySelectorAll('input[name=mode]').forEach(e => e.onchange = () => { live.sync(); live.still(); }); Object.values(R).forEach(r => { r.addEventListener('input', live.sync); r.addEventListener('change', run); }); who.onchange = fresh; $('#again').onclick = () => { seed++; fresh(); }; const pb = $('#pause'); pb.textContent = live.playing ? 'Pause' : 'Play'; pb.onclick = () => live.toggle(pb); fresh();
+
+  Chart($('#cost'), { ...DBS_COST });
+}

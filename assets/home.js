@@ -29,6 +29,7 @@
   }
   $('#spots').onclick = e => { const p = e.target.dataset.p; if (!p) return; brain.S.dragged = true; const q = p.split(',').map(Number); brain.view(q[1] < -60 ? 215 : q[1] > 20 ? 130 : 158, q[1] < -60 ? 15 : 38); aim(q); };
   const hd = document.createElement('script'); hd.src = 'assets/head-data.js'; hd.onload = () => setTimeout(start, 30); document.body.append(hd);
+  Chart($('#t4'), { ...DBS_COST, h: 230 });
   Chart($('#t2'), { h: 220, x: [-10.5, 5.5], y: [0, 125], xt: [-10, -5, 0, 5], yt: [0, 50, 100], xf: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), xl: 'Burst strength (dB, compared with background β)', xu: 'dB', yl: 'Error of the map (mm), left motor cortex', series: [['Detected bursts', '--off', 'dSPM'], ['True burst times', '--on', 'dSPM_oracle']].map(([name, col, m]) => ({ name, col, mark: 1, pts: BURST_REF.L_M1_hand[m].map((v, i) => [-10 + 5 * i, v[0]]) })) });
   (async () => {
     await tick(); const p = STN_PATIENTS.find(q => q.id.startsWith('2IhVOz') && q.id.endsWith('left')), th = Object.fromEntries(STN_PARAMS.map((k, i) => [k, p.off[i]])), n = 8192, X = [STN.run(th, 3, n), STN.run({ ...th, w_GS: th.w_GS * .76 }, 3, n)].map(x => DSP.bandpass(x, 13, 35, 1000, true)), thr = DSP.pct(X[0].env, 75), mx = DSP.pct(X[0].env, 99.8);

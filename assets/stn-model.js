@@ -9,11 +9,12 @@ const STN = (() => {
   function engine(p) {
     const Y = new Float64Array(20), A = new Float64Array(20), B = new Float64Array(20), Q = new Float64Array(20), src = [0, 1, 1, 2, 0], base = [c.BS, c.BG, c.BE, c.BI];
     for (let i = 0; i < 4; i++) Y[i] = base[i]; for (let h = 0; h < 5; h++) for (let j = 0; j < 3; j++) Y[4 + 3 * h + j] = base[src[h]];
-    let tS, tG, kr, wIE, wEI, g0, g1, g2, g3, uS = 0; const q = Math.sqrt(DT);
+    let tS, tG, kr, wIE, wEI, g0, g1, g2, g3, uS = 0, prev = null; const q = Math.sqrt(DT);
     function set() { const k = p.k_d; tS = c.tS * k; tG = c.tG * k; kr = [K / c.SG / k, K / c.GS / k, K / c.GG / k, K / c.CS, K / c.SC]; wIE = 2 * p.g_ctx; wEI = 2 * p.g_ctx; g0 = p.sig / tS * q; g1 = p.sig / tG * q; g2 = p.sig / c.tE * q; g3 = p.sig_slow * Math.sqrt(2 / TAU_SLOW) * q; }
     const drift = (Y, d) => {
-      uS = p.w_CS * (Y[15] - c.BE) - p.w_GS * Math.exp(Y[19]) * (Y[9] - c.BG);
-      const uG = 4.87 * (Y[6] - c.BS) - .53 * (Y[12] - c.BG), uE = (Y[2] - c.BE) - wIE * (Y[3] - c.BI) - p.w_TC * (Y[18] - c.BS), uI = wEI * (Y[2] - c.BE) - .5 * (Y[3] - c.BI);
+      const D = p.dbs, cs = D ? D.mix(0, Y[15]) : Y[15], gs = D ? D.mix(1, Y[9]) : Y[9], sg = D ? D.mix(2, Y[6]) : Y[6];   // optional stimulation, see dbs-model.js
+      uS = p.w_CS * (cs - c.BE) - p.w_GS * Math.exp(Y[19]) * (gs - c.BG);
+      const uG = 4.87 * (sg - c.BS) - .53 * (Y[12] - c.BG), uE = (Y[2] - c.BE) - wIE * (Y[3] - c.BI) - p.w_TC * (Y[18] - c.BS), uI = wEI * (Y[2] - c.BE) - .5 * (Y[3] - c.BI);
       d[0] = (F(uS, c.MS, c.BS) - Y[0]) / tS; d[1] = (F(uG, c.MG, c.BG) - Y[1]) / tG; d[2] = (F(uE, c.ME, c.BE) - Y[2]) / c.tE; d[3] = (F(uI, c.MI, c.BI) - Y[3]) / c.tI;
       for (let h = 0, r = 4; h < 5; h++, r += 3) { d[r] = kr[h] * (Y[src[h]] - Y[r]); d[r + 1] = kr[h] * (Y[r] - Y[r + 1]); d[r + 2] = kr[h] * (Y[r + 1] - Y[r + 2]); }
       d[19] = -Y[19] / TAU_SLOW;
@@ -21,16 +22,18 @@ const STN = (() => {
     return { p, next(n, noise) {
       set(); const oU = new Float64Array(n), oS = new Float64Array(n), oG = new Float64Array(n), oE = new Float64Array(n);
       for (let r = 0; r < n; r++) {
-        let a = 0, b = 0;
+        let a = 0, b = 0, up = 0, down = 0;
         for (let j = 0; j < 5; j++) {
+          if (p.dbs) p.dbs.tick(DT);
           const n0 = noise() * g0, n1 = noise() * g1, n2 = noise() * g2, n3 = noise() * g3;
-          drift(Y, A); a += uS; b += Y[0];
+          drift(Y, A); a += uS; b += Y[0]; up += uS * (j + 1); down += uS * (4 - j);
           for (let i = 0; i < 20; i++) Q[i] = Y[i] + DT * A[i];
           Q[0] += n0; Q[1] += n1; Q[2] += n2; Q[19] += n3; drift(Q, B);
           for (let i = 0; i < 20; i++) Y[i] += .5 * DT * (A[i] + B[i]);
           Y[0] += n0; Y[1] += n1; Y[2] += n2; Y[19] += n3;
         }
-        oU[r] = a / 5; oS[r] = b / 5; oG[r] = Y[1]; oE[r] = Y[2];
+        oU[r] = p.dbs ? ((prev ?? a * 3) + down) / 25 : a / 5; prev = up;   // stimulated runs: 2 ms triangular filter, so pulses do not alias
+        oS[r] = b / 5; oG[r] = Y[1]; oE[r] = Y[2];
       }
       return { uS: oU, S: oS, G: oG, E: oE };
     } };

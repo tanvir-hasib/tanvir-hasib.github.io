@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual DBS simulator</title>
+<meta name="description" content="Switch on deep brain stimulation in a model of the basal ganglia and watch the β rhythm fade, continuously or only during β bursts.">
+<meta property="og:title" content="Virtual DBS simulator"><meta property="og:description" content="Switch on deep brain stimulation in a model of the basal ganglia and watch the β rhythm fade, continuously or only during β bursts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+<nav aria-label="Main"><a href="../index.html">Tanvir Hasib</a><a href="../index.html#models">Models</a><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#about">About</a></nav>
+<div class="title"><h1>Can DBS wait for a β burst?</h1><p>Deep brain stimulation usually runs all day. Adaptive stimulation switches on only when the β rhythm grows. Compare the two in a circuit fitted to patients.</p></div>
+</header>
+<main>
+<section class="band"><div class="in lab">
+  <form class="ctl" onsubmit="return false">
+    <fieldset><legend>Stimulator, 130 pulses a second</legend><label><input type="radio" name="mode" value="off">Off</label><label><input type="radio" name="mode" value="cont">Continuous</label><label><input type="radio" name="mode" value="adapt" checked>Adaptive</label></fieldset>
+    <div><label for="str">Strength <output for="str"></output></label><input id="str" type="range" min="0" max="100" step="1" value="45" data-u="%"><small>Share of connections each pulse reaches. 45% matches the average patient response.</small></div>
+    <div><label for="trig">Adaptive trigger <output for="trig"></output></label><input id="trig" type="range" min="30" max="95" step="5" value="50" data-u="th percentile"><small>Switch on when β rises above this level. Higher means less stimulation.</small></div>
+    <div><label for="who">Patient circuit</label><select id="who"></select><small>Fitted to that brain hemisphere, off medication</small></div>
+    <div class="row"><button class="btn" id="again" type="button">New random run</button><button class="btn alt" id="pause" type="button">Pause</button><button class="btn alt" id="share" type="button">Copy link</button></div>
+  </form>
+  <div class="out">
+    <div id="liveBox"><canvas class="live" id="live" aria-label="Live circuit diagram beside STN activity, without and with stimulation"></canvas><p class="cap">Running now, slowed down five times. Percentages compare each connection’s strength with no stimulation. Both circuits get the same random input. Arrows excite, the bar inhibits.</p></div>
+    <p class="verdict" id="say" aria-live="polite">Simulating…</p>
+    <div class="scroll"><table><thead><tr><th>Stimulation</th><th>Time on</th><th>Change in β power</th></tr></thead><tbody id="tab"></tbody></table></div><p class="cap">One 33-second run of one circuit. Patients and runs differ, and a single run can go either way. The averages are below.</p>
+    <div id="psd"></div>
+  </div>
+</div></section>
+<section class="band zone"><div class="in lab">
+  <div class="ctl"><h2>Timing matters</h2><p>Averages over all 35 fitted hemispheres. Adaptive stimulation lowered β by about a quarter while on 26% of the time. The same amount of stimulation at the wrong moments lowered it by 17%. Adaptive was the better of the two in 29 of the 35.</p><p>Continuous stimulation still lowered β most, by 45%.</p></div>
+  <div id="cost"></div>
+</div></section>
+<section class="band"><div class="in two">
+  <div><h2>How it works</h2><p>Each pulse makes the connections it reaches release transmitter. At 130 pulses a second they cannot refill in time, so they weaken. The STN–GPe loop that carries the β rhythm weakens with them.</p><p>Stimulation without this fatigue did not reproduce the fall in β.</p></div>
+  <div><h2>Against real patients</h2><p>130 Hz stimulation, 16 patients, average change (log10 power).</p><div class="scroll"><table><thead><tr><th>Measure</th><th>Patients</th><th>Model</th></tr></thead><tbody><tr><td>β above background</td><td>−0.110 (95% CI −0.171 to −0.046)</td><td>−0.109</td></tr><tr><td>Total β power</td><td>−0.433 (95% CI −0.565 to −0.311)</td><td>−0.225</td></tr></tbody></table></div><p>The first row was matched by choosing the strength, so it is not a test. The second row was not tuned, and the model explains about half of it.</p></div>
+</div></section>
+<section class="band zone"><div class="in two">
+  <div><h2>What it does not explain</h2><ul class="plain"><li><b>60 Hz stimulation.</b> In patients it can strengthen slow β (11–15 Hz) while weakening fast β. None of the 81 versions of this model that I tried does that, so the page offers 130 Hz only.</li><li><b>The background.</b> In patients, stimulation also makes the whole spectrum steeper. The model’s background is fixed.</li></ul></div>
+  <div><h2>Limits</h2><ul class="plain"><li>A smaller β rhythm is not the same as better movement. The model has no symptoms and no side effects.</li><li>The adaptive stimulator reads a clean signal. A real device must see β through its own electrical noise.</li><li>One strength was chosen for the group. It is not a dose for any patient.</li></ul><p class="cap">Patient averages: calculated by me from Wiest et al. (2022), <a href="https://doi.org/10.5287/bodleian:mzJ7YwXvo">STN local field potential recordings from awake patients with Parkinson’s, ON and OFF meds, and during 130 Hz DBS</a>, MRC Brain Network Dynamics Unit, University of Oxford. The data and these averages are under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. 60 Hz findings: Blumenfeld et al. (2017), <i>Movement Disorders</i> 32, 80–88. Circuit: <a href="../stn-gpe/index.html">STN–GPe model</a>.</p></div>
+</div></section></main>
+<footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
+<script src="../assets/dsp.js"></script>
+<script src="../assets/stn-model.js"></script>
+<script src="../assets/dbs-model.js"></script>
+<script src="../assets/stn-data.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
