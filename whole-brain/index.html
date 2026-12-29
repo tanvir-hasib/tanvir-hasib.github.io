@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much of levodopa’s effect reaches the cortex?</title>
+<meta name="description" content="Weaken one link deep in the brain, as levodopa seems to, and see how little of the change reaches the cortex in a whole-brain model.">
+<link rel="canonical" href="https://tanvir-hasib.github.io/whole-brain/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tanvir-hasib.github.io/whole-brain/"><meta property="og:title" content="How much of levodopa’s effect reaches the cortex?"><meta property="og:description" content="Weaken one link deep in the brain, as levodopa seems to, and see how little of the change reaches the cortex in a whole-brain model.">
+<meta property="og:image" content="https://tanvir-hasib.github.io/assets/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tanvir Hasib. Models of Parkinson’s disease that run in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+<nav aria-label="Main"><a href="../index.html">Tanvir Hasib</a><a href="../index.html#models">Models</a><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#about">About</a></nav>
+<div class="title"><h1>How much of levodopa’s effect reaches the cortex?</h1><p>In Parkinson’s disease, levodopa calms a strong β rhythm deep in the brain, in the subthalamic nucleus (STN). This whole-brain model asks how much of that calming can travel on to the cortex, where EEG could see it.</p><div class="row"><button class="btn" id="tour" type="button">Show me in 60 seconds</button></div></div>
+</header>
+<main>
+<div class="dock"><form onsubmit="return false">
+  <div><label for="lev"><span>Levodopa effect</span><output id="levOut" for="lev"></output></label><input id="lev" type="range" min="0" max="50" step="10" value="30" aria-describedby="help"></div>
+  <div><label for="g"><span>Route to cortex</span><output id="gOut" for="g"></output></label><input id="g" type="range" min="0" max="1" step="0.25" value="1" aria-describedby="help"></div>
+  <div class="row"><button class="btn" id="follow" type="button">Follow the effect</button><button class="btn alt" id="share" type="button">Copy link</button></div>
+</form></div>
+<section class="band"><div class="in wide">
+  <p class="verdict" id="say" aria-live="polite"></p>
+  <div class="zoomed" id="bars"></div>
+  <p class="cap" id="help">Levodopa effect: how much the GPe→STN link is weakened. The study’s two estimates for patients were ×0.87 and ×0.70. Route to cortex: strength of the path GPi→thalamus→cortex, from closed (0) to the strongest tested (1). Percentages are changes in β power (13–35 Hz), averaged over 8 simulated runs of one typical brain. Dashed boxes show the level off levodopa, and thin lines the range of the 8 runs.</p>
+</div></section>
+<section class="band zone"><div class="in half">
+  <div><h2>The whole brain</h2><div class="brain tall" id="brain"></div><p class="cap">Drag to turn it. Click a region, or the STN, to see its rhythm. Lines are the strongest tenth of the human connections used in the model.</p></div>
+  <div>
+    <div class="row"><fieldset class="seg" aria-label="What the colours show"><label><input type="radio" name="view" value="off">Off</label><label><input type="radio" name="view" value="on" checked>On</label><label><input type="radio" name="view" value="change">Change</label></fieldset><label class="check"><input id="lines" type="checkbox" checked>Connections</label></div>
+    <div class="ramp"><span id="r0"></span><i id="ramp"></i><span id="r1"></span></div>
+    <p id="viewSay"></p>
+    <div class="ctl"><div><label for="pick">Showing</label><select id="pick"></select></div></div>
+    <div id="psd"></div><p id="regSay" aria-live="polite"></p>
+  </div>
+</div></section>
+<section class="band"><div class="in wide">
+  <h2>Follow the effect through the circuit</h2>
+  <p class="lead">Click any part to watch it. The gold path is the route to the cortex.</p>
+  <canvas class="live circuit" id="live" role="img" aria-label="Live diagram of the circuit from cortex through the basal ganglia and thalamus and back, beside the activity of the selected part, off and on levodopa"></canvas>
+  <div class="path" id="path"></div>
+  <div class="row"><button class="btn" id="follow2" type="button">Follow the effect</button><button class="btn alt" id="pause" type="button">Pause</button></div>
+  <p class="cap">Running now, slowed down five times. The live circuit has one motor-cortex region and gives both states the same random input. The percentages come from the saved whole-brain runs. Arrows excite, bars inhibit.</p>
+</div></section>
+<section class="band zone"><div class="in two">
+  <div><h2>What the study found</h2><ul class="plain"><li>In the model, this route can lower motor-cortex β by at most 2.6% (2.2% at 20–30 Hz), at any strength tested.</li><li>In recordings from 44 patients in three cohorts, STN β fell by 11.9% on levodopa (95% CI 7.7–15.9%).</li><li>Average cortical β did not clearly change: 0.0% (95% CI −3.5 to +3.6%).</li><li>At 20–30 Hz, the main test was undecided: the patient data fit both no cortical change and one larger than the route allows.</li></ul></div>
+  <div><h2>Limits</h2><ul class="plain"><li>This is a model of one typical brain, not a prediction for any patient.</li><li>The model’s STN drop looks larger than the patients’ because recordings also contain background activity.</li><li>Levodopa acts here on one link only. In real brains it also acts elsewhere, including directly on the cortex.</li><li>The study was not pre-registered and has not been peer reviewed yet.</li></ul></div>
+</div></section>
+<section class="band" id="paper"><div class="in two">
+  <div><h2>Paper and code</h2><p>Hasib T, Shunmugam P, Vengadasalam V. How much of levodopa’s effect on beta oscillations can reach the cortex? A whole-brain model tested with subthalamic and cortical recordings in Parkinson’s disease. Manuscript in preparation, 2026.</p><p class="cap">Connectome: Human Connectome Project data from the ENIGMA Toolbox (Larivière et al., 2021). Patient averages: Rassoulou et al. (2024), Litvak et al. (2011, 2012) and Binns et al. (2025).</p></div>
+  <div class="src"><div class="row"><a class="btn" href="https://github.com/tanvir-hasib/pd-stn-cortex-nmm">Code on GitHub</a><button class="btn alt" id="cite" type="button">Copy citation</button></div><details><summary>Show the citation (BibTeX)</summary><pre id="bib">@unpublished{hasib2026route,
+  author = {Hasib, Tanvir and Shunmugam, Parameswari and Vengadasalam, Vijayakumar},
+  title  = {How much of levodopa's effect on beta oscillations can reach the cortex? {A} whole-brain model tested with subthalamic and cortical recordings in {Parkinson's} disease},
+  year   = {2026},
+  note   = {Manuscript in preparation. Code: https://github.com/tanvir-hasib/pd-stn-cortex-nmm}
+}</pre></details></div>
+</div></section></main>
+<footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
+<script src="../assets/dsp.js"></script>
+<script src="../assets/cortex-data.js"></script>
+<script src="../assets/route-data.js"></script>
+<script src="../assets/route-model.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
