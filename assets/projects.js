@@ -10,6 +10,12 @@ const PROJECTS = [
     link: 'https://github.com/tanvir-hasib/motor-imagery-bci'
   },
   {
+    title: 'Shortcut audit of Alzheimer’s EEG datasets',
+    number: '1.00', caption: 'AUC from random noise that kept only each person’s signal amplitude (BrainLat)',
+    text: 'Near-perfect Alzheimer’s classification can come from how files were recorded or processed, not from the brain. In two of three public datasets, noise alone separated patients from controls. After removing amplitude and limiting frequencies to 1–30 Hz, a moderate signal remained and transferred between two datasets (AUC 0.81 and 0.88). Submitted to Journal of Neural Engineering.',
+    link: 'https://github.com/tanvir-hasib/alzheimers-eeg-shortcut-audit'
+  },
+  {
     title: 'Industrial surface-defect detection',
     number: '98.6%', caption: 'mean image AUROC over 15 MVTec AD categories',
     text: 'A PatchCore detector written from scratch in PyTorch, exported to ONNX and TensorRT, and served with FastAPI and Docker. The model takes 1.44 ms per image on an RTX 2080 Ti.',
