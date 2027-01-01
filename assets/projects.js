@@ -13,6 +13,7 @@ const PROJECTS = [
     title: 'Shortcut audit of Alzheimer’s EEG datasets',
     number: '1.00', caption: 'AUC from random noise that kept only each person’s signal amplitude (BrainLat)',
     text: 'Near-perfect Alzheimer’s classification can come from how files were recorded or processed, not from the brain. In two of three public datasets, noise alone separated patients from controls. After removing amplitude and limiting frequencies to 1–30 Hz, a moderate signal remained and transferred between two datasets (AUC 0.81 and 0.88).',
+    demo: 'shortcut-audit/index.html', demoText: 'Try to fool the model',
     link: 'https://github.com/tanvir-hasib/alzheimers-eeg-shortcut-audit'
   },
   {

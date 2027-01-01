@@ -48,3 +48,7 @@ ul.plain{margin:0;padding-left:20px;display:grid;gap:8px;max-width:70ch}footer{b
 .live.circuit{height:470px;cursor:pointer}.path{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;font-variant-numeric:tabular-nums}.path span{white-space:nowrap}.path b{font:600 20px 'Space Grotesk',Inter,sans-serif}
 @media(max-width:860px){.half{grid-template-columns:minmax(0,1fr)}.dock form{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}.dock .row{display:none}.dock label{font-size:15px}.live.circuit{height:640px}}
 @media(max-width:600px){.zoomed{grid-template-columns:minmax(0,1fr)}}
+/* shortcut audit page */
+.note{background:var(--card);border-bottom:1px solid var(--line);padding:16px max(5vw,16px)}.note p{max-width:1240px;margin:auto}.tri{width:100%;height:360px;display:block;cursor:pointer}.files{width:100%;height:230px;display:block}.where{width:100%;height:250px;display:block}.cap19{width:100%;height:240px;display:block}.ctl fieldset .row{gap:8px}.ctl fieldset .btn{min-height:44px;padding:0 14px;font-size:15px}
+.pushes{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-variant-numeric:tabular-nums}.pushes i{height:20px;position:relative;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--trace) 0 calc(50% + 1px),transparent 0)}.pushes i::after{content:'';position:absolute;inset:2px auto 2px var(--l);width:var(--w);background:var(--c);border-radius:2px}
+@media(max-width:600px){.tri{height:560px}.files{height:200px}}

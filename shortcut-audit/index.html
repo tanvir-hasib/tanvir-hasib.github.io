@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is the model reading the brain?</title>
+<meta name="description" content="Fool a dementia EEG classifier with louder recordings, then try the real model from the paper. A demonstration, not a clinical test.">
+<link rel="canonical" href="https://tanvir-hasib.github.io/shortcut-audit/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tanvir-hasib.github.io/shortcut-audit/"><meta property="og:title" content="Is the model reading the brain?"><meta property="og:description" content="Fool a dementia EEG classifier with louder recordings, then try the real model from the paper. A demonstration, not a clinical test.">
+<meta property="og:image" content="https://tanvir-hasib.github.io/assets/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tanvir Hasib. Models of Parkinson’s disease that run in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2374203a'/%3E%3Cpath d='M3 17h5l3-9 5 17 4-12 2 4h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+<nav aria-label="Main"><a href="../index.html">Tanvir Hasib</a><a href="../index.html#models">Models</a><a href="../index.html#projects">Projects</a><a href="../index.html#publications">Publications</a><a href="../index.html#about">About</a></nav>
+<div class="title"><h1>Is the model reading the brain?</h1><p>A model can separate Alzheimer’s patients from healthy people almost perfectly without using any brain signal. Here you can make that happen, and then fix it.</p></div>
+</header>
+<main>
+<div class="note"><p><b>Demonstration only, not a clinical test.</b> This page illustrates findings from a research paper. It cannot detect or rule out dementia in anyone. If you are worried about memory, please talk to a doctor.</p></div>
+<section class="band"><div class="in lab">
+  <form class="ctl" id="c1" onsubmit="return false">
+    <div><h2>1. Fool the model</h2><p class="cap">Simulated people. The model trains in your browser each time you change something.</p></div>
+    <fieldset><legend>Start with</legend><div class="row"><button class="btn alt" data-p="fool" type="button">No disease, louder files</button><button class="btn alt" data-p="clean" type="button">Real disease, clean files</button><button class="btn alt" data-p="both" type="button">Both</button></div></fieldset>
+    <div><label for="dis">Disease effect on the EEG <output for="dis"></output></label><input id="dis" type="range" min="0" max="2" step="0.1" value="0" data-d="1"><small>0 is none. 1 is the average effect in a real dataset.</small></div>
+    <div><label for="loud">Patient files louder <output for="loud"></output></label><input id="loud" type="range" min="0" max="5" step="0.5" value="4"><small>Extra signal power from recording or processing. BrainLat had about 16×.</small></div>
+    <div><label for="fil">Patient files filtered more <output for="fil"></output></label><input id="fil" type="range" min="0" max="20" step="1" value="0" data-u=" dB"><small>Power removed at 30–45 Hz</small></div>
+    <fieldset><legend>Fixes</legend><label><input id="level" type="checkbox">Remove amplitude</label><label><input id="low" type="checkbox">Keep only 1–30 Hz</label></fieldset>
+    <div class="row"><button class="btn" id="watch" type="button">Watch it train</button><button class="btn alt" id="again" type="button">New people</button><button class="btn alt" id="share" type="button">Copy link</button></div>
+  </form>
+  <div class="out">
+    <div id="triBox"><div class="key"><span><i class="dot" style="--c:var(--off)"></i>Alzheimer’s</span><span><i class="dot" style="--c:var(--third)"></i>FTD (frontotemporal dementia)</span><span><i class="dot" style="--c:var(--on)"></i>Healthy control</span></div><canvas id="tri" class="tri" aria-label="Simulated people placed by what the model thinks they are, at the training hospital and at a new hospital"></canvas><p class="cap">Each dot is a simulated person the model has not seen. Its colour is the true group. Its place shows what the model believes: in a corner, it is sure. Select a dot on the “Same hospital” side to see that person’s file below.</p></div>
+    <p class="verdict" id="say" aria-live="polite">Training…</p>
+    <div class="scroll"><table><thead><tr><th>How well it separates (AUC)</th><th>Same hospital</th><th>New hospital</th></tr></thead><tbody id="tab"></tbody></table></div>
+    <p class="cap">AUC: 1.00 is perfect and 0.50 is guessing. The new hospital records everyone in the same way.</p>
+    <div><canvas id="files" class="files" aria-label="Example EEG files from the training hospital for each group"></canvas><p class="cap">One simulated file per group from the training hospital (same hospital), drawn at the same scale. This is what the model receives.</p></div>
+  </div>
+</div></section>
+<section class="band zone"><div class="in two">
+  <div><h2>What to notice</h2><ul class="plain"><li><b>Testing on unseen people is not enough.</b> The model never met the test people, but their files carry the same mark.</li><li><b>A new hospital exposes it.</b> Without the mark, the score falls to guessing.</li><li><b>Alzheimer’s and FTD stay mixed.</b> Both groups have the same kind of files, so the mark cannot tell them apart.</li></ul></div>
+  <div><h2>The same pattern in real data</h2><div class="scroll"><table><thead><tr><th>Random noise with only the amplitude kept</th><th>AD vs controls (AUC)</th></tr></thead><tbody><tr><td>BrainLat</td><td>1.00</td></tr><tr><td>Figshare dataset</td><td>0.98</td></tr><tr><td>ds004504</td><td>0.42</td></tr></tbody></table></div><p>The noise holds no brain signal, yet it separated the groups in two of three public datasets. The difference came with the files. This test does not show what caused it.</p></div>
+</div></section>
+<section class="band"><div class="in lab">
+  <form class="ctl" id="c2" onsubmit="return false">
+    <div><h2>2. Try the real model</h2><p class="cap">The model from the paper, trained on ds004504 with both fixes applied. Shape an EEG and see how it reacts.</p></div>
+    <fieldset><legend>Start from the average of</legend><label><input type="radio" name="from" value="C" checked>Healthy controls</label><label><input type="radio" name="from" value="A">Alzheimer’s patients</label><label><input type="radio" name="from" value="F">FTD patients</label></fieldset>
+    <div><label for="b0">Delta, 1–4 Hz <output for="b0"></output></label><input class="bd" id="b0" type="range" min="-2" max="2" step="0.1" value="0"></div>
+    <div><label for="b1">Theta, 4–8 Hz <output for="b1"></output></label><input class="bd" id="b1" type="range" min="-2" max="2" step="0.1" value="0"></div>
+    <div><label for="b2">Alpha, 8–13 Hz <output for="b2"></output></label><input class="bd" id="b2" type="range" min="-2" max="2" step="0.1" value="0"></div>
+    <div><label for="b3">Beta, 13–30 Hz <output for="b3"></output></label><input class="bd" id="b3" type="range" min="-2" max="2" step="0.1" value="0"></div>
+    <div><label for="amp">Loudness of the whole file <output for="amp"></output></label><input class="bd" id="amp" type="range" min="-2" max="2" step="0.1" value="0"><small>Try it: the score should not move.</small></div>
+    <div class="row"><button class="btn alt" id="reset" type="button">Reset</button></div>
+  </form>
+  <div class="out">
+    <div id="whereBox"><canvas id="where" class="where" aria-label="The model score of this EEG among the scores of real people"></canvas><p class="cap">Dots are 88 real people from ds004504. The model never learned from the person it is scoring.</p></div>
+    <p class="verdict" id="say2" aria-live="polite"></p>
+    <div><canvas id="wave" class="files" aria-label="The shaped EEG at four electrodes"></canvas><p class="cap">The EEG you shaped, drawn from its band powers.</p></div>
+    <div class="half"><div><h3>Which rhythms push the score</h3><div id="push"></div></div><div><h3>Which electrodes push it</h3><canvas id="cap19" class="cap19" aria-label="Contribution of each electrode to the score"></canvas></div></div>
+    <p class="cap">Orange pushes towards Alzheimer’s, blue towards controls, compared with the average person the model learned from. Front of the head at the top.</p>
+  </div>
+</div></section>
+<section class="band zone"><div class="in two">
+  <div><h2>How good is the real model?</h2><div class="scroll"><table><thead><tr><th>Trained on ds004504, tested on BrainLat</th><th>AUC (95% CI)</th></tr></thead><tbody><tr><td>AD vs controls</td><td>0.81 (0.69–0.90)</td></tr><tr><td>FTD vs controls</td><td>0.56 (0.39–0.73)</td></tr><tr><td>AD vs FTD</td><td>0.81 (0.68–0.91)</td></tr></tbody></table></div><p>A moderate signal remains after the fixes, and it transfers to another dataset. In the other direction, AD vs controls reached 0.88.</p></div>
+  <div><h2>Limits</h2><ul class="plain"><li>The score is not a probability that someone has dementia. It did not relate to cognitive test results, and its cut-off did not transfer reliably.</li><li>The real model learned from 65 people: 36 with Alzheimer’s and 29 controls. It was never taught what FTD is.</li><li>Part 1 is a simulation. Its model is not the one in the paper. The 30–45 Hz values are illustrative.</li><li>Real EEG varies in many ways that these sliders do not.</li></ul><p class="cap">Data: <a href="https://openneuro.org/datasets/ds004504">ds004504</a>, Miltiadous et al. (2023), <i>Data</i> 8, 95, CC0. No BrainLat or Figshare recordings or individual results are on this page.</p></div>
+</div></section>
+<section class="band" id="paper"><div class="in two">
+  <div><h2>Paper and code</h2><p>Hasib T, Hassan MK, Refat MS. Recording differences between patients and controls inflate Alzheimer’s disease classification in public EEG datasets. Submitted to <i>Journal of Neural Engineering</i>.</p><p>It has not been peer reviewed yet. This page was made to illustrate the paper and is not part of it.</p></div>
+  <div class="src"><div class="row"><a class="btn" href="https://github.com/tanvir-hasib/alzheimers-eeg-shortcut-audit">Code on GitHub</a><button class="btn alt" id="cite" type="button">Copy citation</button></div><details><summary>Show the citation (BibTeX)</summary><pre id="bib">@unpublished{hasib2027shortcut,
+  author = {Hasib, Tanvir and Hassan, Mir Khalid and Refat, Md. Shaharear},
+  title  = {Recording differences between patients and controls inflate {Alzheimer's} disease classification in public {EEG} datasets},
+  year   = {2027},
+  note   = {Submitted. Code: https://github.com/tanvir-hasib/alzheimers-eeg-shortcut-audit}
+}</pre></details></div>
+</div></section></main>
+<footer>Research demonstrations by Tanvir Hasib. Not for diagnosis or treatment decisions.</footer>
+<script src="../assets/dsp.js"></script>
+<script src="../assets/audit-weights.js"></script>
+<script src="../assets/audit-model.js"></script>
+<script src="../assets/ui.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
